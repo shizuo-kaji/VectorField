@@ -1,19 +1,18 @@
-# VectorField Notebooks
+# VectorField tutorials
 
-機能ごとに分割した実行可能なチュートリアル・デモノートブック集です。  
-`01`〜`04` は基本依存（`numpy`, `scipy`, `matplotlib`）のみで実行できます。`05` の後半（Hamiltonian Neural Network）ではオプション依存 `.[hnn]`（PyTorch・OpenCV）を使います。
+Notebooks 01–04 and the Koopman section of notebook 05 use the core NumPy, SciPy, and Matplotlib dependencies. Install Jupyter to run them. The Hamiltonian neural network section of notebook 05 also uses PyTorch and OpenCV.
 
 ```sh
-python -m pip install -e ".[notebook]"        # 01〜04 と 05 の Koopman 部
-python -m pip install -e ".[notebook,hnn]"    # 05 の HNN 学習も含める場合
+python -m pip install -e ".[notebook]"        # Tutorials and the Koopman example
+python -m pip install -e ".[notebook,hnn]"    # Include the neural network example
 ```
 
-| ノートブック | 内容 |
+| Notebook | Topics |
 | --- | --- |
-| [01_basics_io_and_visualization.ipynb](01_basics_io_and_visualization.ipynb) | `Grid2D`・`VectorField2D`、勾配場・Hamiltonian 場、Duffing 系の可視化、合成渦の CSV 読込と LIC、散在点群からの局所 RBF 補間 |
-| [02_hhd_transport_and_flow_graphs.ipynb](02_hhd_transport_and_flow_graphs.ipynb) | 二重周期 FFT Helmholtz–Hodge 分解、合成後流の開境界 Natural HHD、点群最適割当輸送、半離散最適輸送（Laguerre 領域）、有向近傍フローグラフ |
-| [03_topology_and_cot.ipynb](03_topology_and_cot.ipynb) | Duffing 系の平衡点・分離軌道・平面 COT 語、`ScalarTopology`（隣接関係の比較、$H_0$ 持続図、帯域連結性、Reeb 半順序）、`DiskPCOT`・PsiClone 語交換・簡略化・時系列集計 |
-| [04_measured_pcot.ipynb](04_measured_pcot.ipynb) | 測度付き PCOT（MPCOT）の押し出し面積測度・Flow-Area Barcode・$\Delta h \times A_{\mathrm{eff}}$ 図、超過体積縮約、5井戸反例、合成後流からの抽出、2D Navier–Stokes 周期トーラス渦合体トラッキング、FGW カップリングによる補間 |
-| [05_koopman_and_hnn.ipynb](05_koopman_and_hnn.ipynb) | 疎 Koopman 生成子（Van der Pol の固有関数と制約付き近似不変量）、および Hamiltonian Neural Network（部分観測と境界法線制約からの Hamiltonian 復元、任意で PyTorch 使用） |
+| [01. Basics, I/O, and visualization](01_basics_io_and_visualization.ipynb) | `Grid2D`, `VectorField2D`, gradient and Hamiltonian fields, Duffing flow, velocity CSVs, line integral convolution, and local RBF interpolation of scattered data |
+| [02. Helmholtz–Hodge decomposition, transport, and flow graphs](02_hhd_transport_and_flow_graphs.ipynb) | Periodic FFT decomposition, Natural HHD of a synthetic wake with open boundaries, point-cloud assignment, semidiscrete transport with Laguerre cells, and directed flow graphs |
+| [03. Topology and COT](03_topology_and_cot.ipynb) | Duffing equilibria, separatrices, and planar COT words. Scalar-field adjacency, $H_0$ persistence diagrams, band connectivity, and Reeb posets. `DiskPCOT`, PsiClone words, simplification, and time-series summaries. |
+| [04. Measured PCOT](04_measured_pcot.ipynb) | Pushforward area measures, Flow-Area Barcodes, $\Delta h \times A_{\mathrm{eff}}$ diagrams, excess-volume coarsening, the five-well example, a synthetic wake, vortex tracking on the torus, and FGW coupling interpolation |
+| [05. Koopman eigenfunctions and Hamiltonian neural networks](05_koopman_and_hnn.ipynb) | Van der Pol eigenfunctions and constrained approximate invariants, plus Hamiltonian reconstruction from partial observations and boundary-normal constraints |
 
-ブラウザで MPCOT を操作するデモは、リポジトリまたはソース配布物から起動できます。[Web デモの起動方法](../README.md#interactive-web-demo)
+Explore measured PCOT in your browser with the [interactive demo](https://shizuo-kaji.github.io/VectorField/). You can also [run the demo locally](../README.md#interactive-web-demo).

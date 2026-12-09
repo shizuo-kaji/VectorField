@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,14 +14,14 @@
         <div class="brand-mark" aria-hidden="true">M·PC</div>
         <div class="brand-text">
           <h1>Measured Persistent COT (MPCOT)</h1>
-          <p data-i18n="brandSub">面積測度・最適輸送に基づく 2次元流れの位相的データ解析</p>
+          <p data-i18n="brandSub">Topological Data Analysis &amp; Visualization of 2D Flows via Area Measure &amp; Optimal Transport</p>
         </div>
       </div>
       <div class="header-actions">
         <a class="repo-link" href="https://github.com/shizuo-kaji/VectorField" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <div class="lang-switch" role="group" aria-label="Language switch">
-          <button type="button" data-lang-btn="ja" class="active">日本語</button>
-          <button type="button" data-lang-btn="en">EN</button>
+          <button type="button" data-lang-btn="ja" lang="ja">日本語</button>
+          <button type="button" data-lang-btn="en" class="active" lang="en">English</button>
         </div>
       </div>
     </div>
@@ -30,30 +30,30 @@
   <main class="page-main">
     <!-- Hero Conceptual Summary -->
     <section class="hero">
-      <h2 data-i18n="heroTitle">Measured Persistent COT (MPCOT) インタラクティブ・デモ</h2>
+      <h2 data-i18n="heroTitle">Measured Persistent COT (MPCOT) Interactive Demo</h2>
       <p class="hero-lead" data-i18n="heroLead">
-        2次元流れの位相構造（渦の接続・回転向き・境界・周期サイクル）に、Reeb グラフへの押し出し面積測度 ν = q*μ を載せることで、PH の 5本柱（表現・距離・安定性・ベクトル化・可視化）を一貫して実現します。
+        By equipping the Reeb graph of a 2D flow with the pushforward area measure ν = q*μ alongside height and connectivity, MPCOT delivers all five pillars of Persistent Homology—representation, distance, stability, vectorization, and visualization—while preserving vortex topology.
       </p>
       <div class="concept-pills">
         <div class="concept-pill">
           <div class="pill-icon blue">Δh</div>
           <div>
-            <strong data-i18n="pillFluxTitle">高さ差 Δh = 流量 (Flux)</strong>
-            <span data-i18n="pillFluxDesc">2本の流線の間の輸送量。バーコードの縦の長さ。</span>
+            <strong data-i18n="pillFluxTitle">Height Span Δh = Flux</strong>
+            <span data-i18n="pillFluxDesc">Flow transport between streamlines; vertical height of each ribbon.</span>
           </div>
         </div>
         <div class="concept-pill">
           <div class="pill-icon violet">ν</div>
           <div>
-            <strong data-i18n="pillAreaTitle">押し出し測度 ν = q*μ (面積・軌道周期)</strong>
-            <span data-i18n="pillAreaDesc">同値点集合へ潰される面積。幅 dν/dh = 軌道周期 T(h)。</span>
+            <strong data-i18n="pillAreaTitle">Pushforward Measure ν = q*μ (Area &amp; Period)</strong>
+            <span data-i18n="pillAreaDesc">Area collapsed onto each Reeb point; density dν/dh = orbital period T(h).</span>
           </div>
         </div>
         <div class="concept-pill">
           <div class="pill-icon emerald">≤</div>
           <div>
-            <strong data-i18n="pillStabTitle">入力摂動と距離</strong>
-            <span data-i18n="pillStabDesc">1点のスパイクがあるときの構造距離を、有界化の有無で比較します。</span>
+            <strong data-i18n="pillStabTitle">Perturbations and distances</strong>
+            <span data-i18n="pillStabDesc">Compare structural distances with and without a bound on the kernel after perturbing one grid point.</span>
           </div>
         </div>
       </div>
@@ -61,11 +61,11 @@
 
     <!-- Navigation Tabs -->
     <nav class="tab-bar" role="tablist" aria-label="Interactive labs">
-      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="playground" data-i18n="tab1">1. 直観ラボ（流れ × バーコード）</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="fivewell" data-i18n="tab2">2. 5井戸反例（PH vs MPCOT）</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="stability" data-i18n="tab3">3. 安定性・スパイク耐性</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="merger" data-i18n="tab4">4. 2D NS 渦合体トラッキング</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="fields" data-i18n="tab5">5. 合成速度場と FGW 補間</button>
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="playground" data-i18n="tab1">1. Interactive Playground</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="fivewell" data-i18n="tab2">2. 5-Well Counterexample</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="stability" data-i18n="tab3">3. Stability &amp; Spike Lab</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="merger" data-i18n="tab4">4. 2D NS Vortex Merger</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="fields" data-i18n="tab5">5. Synthetic flows &amp; FGW interpolation</button>
     </nav>
 
     <!-- ================================================================== -->
@@ -73,42 +73,42 @@
     <!-- ================================================================== -->
     <section id="lab-playground" class="lab-section active" role="tabpanel">
       <div class="lab-header">
-        <h3 data-i18n="lab1Title">2D 流れ場から Flow-Area Barcode・PCOT 図をリアルタイムに体験する</h3>
-        <p data-i18n="lab1Desc">2D 流れ場の渦ハンドルをドラッグしたり、新しい渦・1-px スパイクを追加したり、バーコード上の高さスライス h や帯にカーソルを合わせてみてください。</p>
+        <h3 data-i18n="lab1Title">Live 2D Flow × Reeb Graph × Flow-Area Barcode Explorer</h3>
+        <p data-i18n="lab1Desc">Drag vortices directly on the 2D flow, add new CCW/CW eddies or 1-pixel spikes, or sweep the height slice h across the Flow-Area Barcode. Every ribbon links bidirectionally to its exact physical preimage region q⁻¹(e) in 2D space.</p>
       </div>
 
       <div class="toolbar">
         <div class="ctrl-group">
-          <label class="ctrl-label" for="pg-preset" data-i18n="presetLabel">プリセット流れ場</label>
+          <label class="ctrl-label" for="pg-preset" data-i18n="presetLabel">Flow Preset</label>
           <select id="pg-preset">
-            <option value="mixed_spikes" data-i18n="preset_mixed_spikes">混合符号の多渦場 + 2 Spikes</option>
-            <option value="shallow_deep" data-i18n="preset_shallow_deep">浅い大渦 vs 深い小渦 vs スパイク</option>
-            <option value="duffing" data-i18n="preset_duffing">Duffing 二重井戸（ホモクリニック鞍点）</option>
-            <option value="quadrupole" data-i18n="preset_quadrupole">対称四重極（4渦）</option>
-            <option value="torus" data-i18n="preset_torus">周期トーラス T²（Reeb グラフの β₁ = 1）</option>
+            <option value="mixed_spikes" data-i18n="preset_mixed_spikes">Mixed-Sign Multi-Vortex + 2 Spikes</option>
+            <option value="shallow_deep" data-i18n="preset_shallow_deep">Shallow Broad vs Deep Narrow vs Spike</option>
+            <option value="duffing" data-i18n="preset_duffing">Duffing Double-Well (Homoclinic Saddle)</option>
+            <option value="quadrupole" data-i18n="preset_quadrupole">Symmetric Quadrupole (4 Vortices)</option>
+            <option value="torus" data-i18n="preset_torus">Periodic Torus T² (Reeb Cycle β₁ = 1)</option>
           </select>
         </div>
 
         <div class="ctrl-group">
-          <span class="ctrl-label" data-i18n="toolLabel">クリック操作</span>
+          <span class="ctrl-label" data-i18n="toolLabel">Click Tool</span>
           <div class="btn-group">
-            <button type="button" class="active" data-pg-tool="move" data-i18n="tool_move">移動 / 調査</button>
-            <button type="button" data-pg-tool="add_ccw" data-i18n="tool_add_ccw">+ CCW 渦（青）</button>
-            <button type="button" data-pg-tool="add_cw" data-i18n="tool_add_cw">+ CW 渦（赤）</button>
-            <button type="button" data-pg-tool="add_spike_neg" data-i18n="tool_add_spike_neg">+ スパイク (−)</button>
-            <button type="button" data-pg-tool="add_spike_pos" data-i18n="tool_add_spike_pos">+ スパイク (+)</button>
+            <button type="button" class="active" data-pg-tool="move" data-i18n="tool_move">Move / Inspect</button>
+            <button type="button" data-pg-tool="add_ccw" data-i18n="tool_add_ccw">+ CCW Eddy (Blue Min)</button>
+            <button type="button" data-pg-tool="add_cw" data-i18n="tool_add_cw">+ CW Eddy (Red Max)</button>
+            <button type="button" data-pg-tool="add_spike_neg" data-i18n="tool_add_spike_neg">+ 1-px Spike (−)</button>
+            <button type="button" data-pg-tool="add_spike_pos" data-i18n="tool_add_spike_pos">+ 1-px Spike (+)</button>
           </div>
         </div>
 
         <div class="ctrl-group">
-          <button type="button" class="btn" id="pg-clear-spikes" data-i18n="btnClearSpikes">スパイク消去</button>
-          <button type="button" class="btn" id="pg-reset" data-i18n="btnReset">プリセットに戻す</button>
+          <button type="button" class="btn" id="pg-clear-spikes" data-i18n="btnClearSpikes">Clear Spikes</button>
+          <button type="button" class="btn" id="pg-reset" data-i18n="btnReset">Reset Preset</button>
         </div>
       </div>
 
       <div class="toolbar">
         <div class="ctrl-group">
-          <label class="ctrl-label" for="pg-prune" data-i18n="lblPrune">超過体積 縮約閾値 V_min</label>
+          <label class="ctrl-label" for="pg-prune" data-i18n="lblPrune">Excess-Volume Pruning V_min</label>
           <input id="pg-prune" type="range" min="0" max="0.06" step="0.001" value="0">
           <span class="ctrl-val" id="pg-prune-val">0.000</span>
         </div>
@@ -116,17 +116,17 @@
         <div class="ctrl-group">
           <label class="chk-label">
             <input type="checkbox" id="pg-bounded">
-            <span data-i18n="lblBounded">有界カーネル τ tanh(·/τ)</span>
+            <span data-i18n="lblBounded">Bounded Kernel τ tanh(·/τ)</span>
           </label>
           <div id="pg-tau-wrap" class="ctrl-group" style="display:none;">
-            <label class="ctrl-label" for="pg-tau" data-i18n="lblTau">τ</label>
+            <label class="ctrl-label" for="pg-tau" data-i18n="lblTau">Cap Scale τ</label>
             <input id="pg-tau" type="range" min="0.5" max="5.0" step="0.1" value="2.0" style="width:84px;">
             <span class="ctrl-val" id="pg-tau-val">2.0</span>
           </div>
         </div>
 
         <div class="ctrl-group">
-          <label class="ctrl-label" for="pg-slice" data-i18n="lblSlice">高さスライス h</label>
+          <label class="ctrl-label" for="pg-slice" data-i18n="lblSlice">Height Slice h (Contour ψ = h)</label>
           <input id="pg-slice" type="range" min="-2" max="2" step="0.02" value="0">
           <span class="ctrl-val" id="pg-slice-val">OFF</span>
           <button type="button" class="btn" id="pg-slice-off" style="padding:3px 7px; font-size:11px;">OFF</button>
@@ -135,9 +135,9 @@
         <div class="ctrl-group">
           <label class="chk-label">
             <input type="checkbox" id="pg-particles" checked>
-            <span data-i18n="lblParticles">流線粒子アニメーション</span>
+            <span data-i18n="lblParticles">Animated Flow Particles</span>
           </label>
-          <label class="ctrl-label" for="pg-adj" data-i18n="lblAdj">三角形分割</label>
+          <label class="ctrl-label" for="pg-adj" data-i18n="lblAdj">Triangulation</label>
           <select id="pg-adj" style="padding:4px 8px;">
             <option value="pl-main">pl-main</option>
             <option value="pl-anti">pl-anti</option>
@@ -149,54 +149,54 @@
         <!-- Panel 1: 2D Flow -->
         <article class="panel">
           <div class="panel-head">
-            <h4 data-i18n="panelFlowTitle">2D 流れ場 ψ(x, y) &amp; 流線</h4>
+            <h4 data-i18n="panelFlowTitle">2D Flow Field ψ(x, y) &amp; Streamlines</h4>
           </div>
-          <p class="panel-hint" data-i18n="panelFlowHint">渦をドラッグして移動 · ホバーで対応する帯を強調</p>
+          <p class="panel-hint" data-i18n="panelFlowHint">Drag vortex handles · Hover to highlight its orbit band</p>
           <div class="canvas-wrap">
             <canvas id="pg-flow-canvas"></canvas>
           </div>
           <div class="legend-row">
-            <span><i class="dot dot-ccw"></i><em data-i18n="legendCCW">極小・CCW 渦 (σ₋)</em></span>
-            <span><i class="dot dot-cw"></i><em data-i18n="legendCW">極大・CW 渦 (σ₊)</em></span>
-            <span><i class="dot dot-spike"></i><em data-i18n="legendSpike">1-px スパイク</em></span>
+            <span><i class="dot dot-ccw"></i><em data-i18n="legendCCW">Min / CCW Eddy (σ₋)</em></span>
+            <span><i class="dot dot-cw"></i><em data-i18n="legendCW">Max / CW Eddy (σ₊)</em></span>
+            <span><i class="dot dot-spike"></i><em data-i18n="legendSpike">1-px Spike</em></span>
           </div>
         </article>
 
         <!-- Panel 2: Flow-Area Barcode -->
         <article class="panel">
           <div class="panel-head">
-            <h4 data-i18n="panelBarcodeTitle">Flow-Area Barcode（流束–面積バーコード）</h4>
+            <h4 data-i18n="panelBarcodeTitle">Flow-Area Barcode</h4>
           </div>
-          <p class="panel-hint" data-i18n="panelBarcodeHint">幅 ∝ √(dν/dh) · 帯にホバーで 2D 領域 q⁻¹(e) を表示 · 縦ドラッグで h スライス</p>
+          <p class="panel-hint" data-i18n="panelBarcodeHint">Width ∝ √(dν/dh) (orbital period density) · Hover ribbon to see preimage q⁻¹(e) · Drag vertically to slice h</p>
           <svg id="pg-barcode-svg" class="svg-plot" role="img" aria-label="Flow-Area Barcode"></svg>
           <div class="legend-row">
-            <span><i class="dot dot-shared"></i><em data-i18n="legendShared">共有帯（鞍点間）</em></span>
-            <span><i class="dot dot-saddle"></i><em data-i18n="legendSaddle">鞍点接続</em></span>
+            <span><i class="dot dot-shared"></i><em data-i18n="legendShared">Shared Band (Saddle–Saddle)</em></span>
+            <span><i class="dot dot-saddle"></i><em data-i18n="legendSaddle">Saddle Merge/Split</em></span>
           </div>
         </article>
 
         <!-- Panel 3: Height x Area Diagram / Barrier Image / Co-Orbit CDF -->
         <article class="panel">
           <div class="panel-head">
-            <h4 data-i18n="panelDiagTitle">高さ Δh × 有効コア面積 A_eff PCOT 図</h4>
+            <h4 data-i18n="panelDiagTitle">Height (Δh) × Core Area (A_eff) PCOT Diagram</h4>
             <div class="btn-group">
               <button type="button" class="active" data-pg-view="diagram" data-i18n="viewMode_diagram">Δh × A_eff</button>
-              <button type="button" data-pg-view="barrier" data-i18n="viewMode_barrier">2D 障壁画像</button>
+              <button type="button" data-pg-view="barrier" data-i18n="viewMode_barrier">Barrier</button>
               <button type="button" data-pg-view="cdf" data-i18n="viewMode_cdf">CDF</button>
             </div>
           </div>
-          <p class="panel-hint" data-i18n="panelDiagHint">破線は等超過体積 V = Δh·A_eff。白抜きが縮約対象、スパイクは右下底へ分離。</p>
+          <p class="panel-hint" data-i18n="panelDiagHint">Dashed hyperbolas: constant excess volume V = Δh·A_eff. Hollow = pruned; spikes sink to bottom-right.</p>
           <svg id="pg-right-svg" class="svg-plot" role="img" aria-label="PCOT Feature Diagram"></svg>
         </article>
       </div>
 
       <div class="status-strip">
         <div class="stat-items">
-          <div class="stat-item"><span data-i18n="statBands">軌道帯</span><strong id="pg-stat-bands">—</strong></div>
-          <div class="stat-item"><span data-i18n="statBetti">サイクル β₁</span><strong id="pg-stat-betti">0</strong></div>
-          <div class="stat-item"><span data-i18n="statMass">保存総質量</span><strong id="pg-stat-mass">1.0000</strong></div>
-          <div class="stat-item"><span data-i18n="statErrBound">縮約誤差上界</span><strong id="pg-stat-err">0.0000</strong></div>
-          <div class="stat-item"><span data-i18n="statReebTime">Reeb 抽出時間</span><strong id="pg-stat-time">—</strong></div>
+          <div class="stat-item"><span data-i18n="statBands">Orbit Bands</span><strong id="pg-stat-bands">—</strong></div>
+          <div class="stat-item"><span data-i18n="statBetti">Cycles β₁</span><strong id="pg-stat-betti">0</strong></div>
+          <div class="stat-item"><span data-i18n="statMass">Total Mass</span><strong id="pg-stat-mass">1.0000</strong></div>
+          <div class="stat-item"><span data-i18n="statErrBound">Certified Error ≤</span><strong id="pg-stat-err">0.0000</strong></div>
+          <div class="stat-item"><span data-i18n="statReebTime">Reeb Time</span><strong id="pg-stat-time">—</strong></div>
         </div>
         <div id="pg-inspector" class="inspector-pill">Ready</div>
       </div>
@@ -207,17 +207,17 @@
     <!-- ================================================================== -->
     <section id="lab-fivewell" class="lab-section" role="tabpanel">
       <div class="lab-header">
-        <h3 data-i18n="lab2Title">なぜ通常 PH では足りないか？ — 5井戸「同一 PD・同一 COT 語」反例</h3>
-        <p data-i18n="lab2Desc">2次元ハミルトン系 H(q,p) = V(q) + p² の5つの井戸 (0, 2, 3, 1, 4) で、中央の2つの鞍点高さを入れ替えます。</p>
+        <h3 data-i18n="lab2Title">Why Ordinary PH Falls Short — 5-Well Same-PD Same-COT Counterexample</h3>
+        <p data-i18n="lab2Desc">In H(q,p) = V(q) + p² with 5 wells at heights (0, 2, 3, 1, 4), swapping just the middle two saddles (7 ↔ 9) leaves the ordinary H₀ Persistence Diagram and boundary-cut COT word 100% identical—yet at energy E = 7.5 the enclosed well partitions differ: (1, 2, 2) vs (1, 1, 3).</p>
       </div>
 
       <div class="scorecard">
         <div class="score-card warn">
-          <small data-i18n="metricPhBn">通常 Extended PH (d_B)</small>
+          <small data-i18n="metricPhBn">Extended PH (d_B)</small>
           <div class="score-val zero-alert" id="fw-m-ph">0.000</div>
         </div>
         <div class="score-card warn">
-          <small data-i18n="metricCotWord">5井戸モデルの境界カット COT 語</small>
+          <small data-i18n="metricCotWord">Five-well model boundary-cut COT word</small>
           <div class="score-val" id="fw-m-cot" style="font-size:16px; padding-top:4px;">—</div>
         </div>
         <div class="score-card highlight">
@@ -225,27 +225,27 @@
           <div class="score-val" id="fw-m-cw1">—</div>
         </div>
         <div class="score-card highlight">
-          <small data-i18n="metricTlb2">MPCOT 凸 TLB₂</small>
+          <small data-i18n="metricTlb2">MPCOT Convex TLB₂</small>
           <div class="score-val" id="fw-m-tlb">—</div>
         </div>
         <div class="score-card highlight">
-          <small data-i18n="metricBiL2">2D 障壁画像差 L²</small>
+          <small data-i18n="metricBiL2">2D Barrier Diff L²</small>
           <div class="score-val" id="fw-m-bi">—</div>
         </div>
       </div>
 
       <div class="toolbar">
         <div class="ctrl-group">
-          <label class="ctrl-label" for="fw-energy" data-i18n="lblEnergySlice">エネルギー水準 E（赤等高線）</label>
+          <label class="ctrl-label" for="fw-energy" data-i18n="lblEnergySlice">Energy Slice E (Red Contour)</label>
           <input id="fw-energy" type="range" min="1.0" max="9.6" step="0.1" value="7.5" style="width:170px;">
           <span class="ctrl-val" id="fw-energy-val">7.50</span>
           <button type="button" class="btn" data-fw-e="6.5" data-i18n="btnE65">E = 6.5</button>
-          <button type="button" class="btn btn-primary" data-fw-e="7.5" data-i18n="btnE75">E = 7.5（決定的な差！）</button>
+          <button type="button" class="btn btn-primary" data-fw-e="7.5" data-i18n="btnE75">E = 7.5 (Key Difference!)</button>
           <button type="button" class="btn" data-fw-e="8.5" data-i18n="btnE85">E = 8.5</button>
         </div>
         <div class="ctrl-group" style="margin-left:auto;">
-          <button type="button" class="btn" id="fw-btn-swap" data-i18n="btnSwapSaddles">s₂ ↔ s₃ を入替（反例）</button>
-          <button type="button" class="btn" id="fw-btn-match" data-i18n="btnMatchA">Flow A と一致させる</button>
+          <button type="button" class="btn" id="fw-btn-swap" data-i18n="btnSwapSaddles">Swap s₂ ↔ s₃ (Counterexample)</button>
+          <button type="button" class="btn" id="fw-btn-match" data-i18n="btnMatchA">Match Flow A</button>
         </div>
         <div class="saddle-grid">
           <div class="saddle-item"><span class="ctrl-label">s₁</span><input id="fw-s0" type="range" min="4.5" max="9.5" step="0.5" value="8.0"><span class="ctrl-val" id="fw-s0-val">8.0</span></div>
@@ -259,7 +259,7 @@
       <div class="grid-2" style="margin-bottom:14px;">
         <article class="panel">
           <div class="panel-head">
-            <h4 data-i18n="flowATitle">Flow A: 鞍点 (8, 7, 9, 6)</h4>
+            <h4 data-i18n="flowATitle">Flow A: saddles (8, 7, 9, 6)</h4>
             <span class="partition-badge" id="fw-part-a">(1, 2, 2)</span>
           </div>
           <div class="canvas-wrap wide"><canvas id="fw-canvas-a"></canvas></div>
@@ -268,7 +268,7 @@
 
         <article class="panel">
           <div class="panel-head">
-            <h4 id="fw-b-header">Flow B: 鞍点 (8.0, 9.0, 7.0, 6.0)</h4>
+            <h4 id="fw-b-header">Flow B: saddle heights (8.0, 9.0, 7.0, 6.0)</h4>
             <span class="partition-badge badge-diff" id="fw-part-b">(1, 1, 3)</span>
           </div>
           <div class="canvas-wrap wide"><canvas id="fw-canvas-b"></canvas></div>
@@ -279,8 +279,8 @@
       <!-- Comparison Charts: Overlaid PD vs Co-Orbit CDF vs Barrier Image Diff -->
       <div class="grid-3">
         <article class="panel">
-          <div class="panel-head"><h4 data-i18n="pdOverlayTitle">通常 H₀ Persistence Diagram 重ね描き</h4></div>
-          <p class="panel-hint" data-i18n="pdOverlaySub">反例では全点が完全一致 → PH 距離 = 0.000</p>
+          <div class="panel-head"><h4 data-i18n="pdOverlayTitle">Overlaid Ordinary H₀ Persistence Diagrams (A vs B)</h4></div>
+          <p class="panel-hint" data-i18n="pdOverlaySub">Every point coincides on the counterexample → PH distance = 0.000</p>
           <svg id="fw-pd-svg" class="svg-plot"></svg>
         </article>
         <article class="panel">
@@ -289,7 +289,7 @@
           <svg id="fw-cdf-svg" class="svg-plot"></svg>
         </article>
         <article class="panel">
-          <div class="panel-head"><h4 data-i18n="barrierDiffTitle">2D 障壁画像の差分 (B − A)</h4></div>
+          <div class="panel-head"><h4 data-i18n="barrierDiffTitle">2D Barrier Image Difference (B − A)</h4></div>
           <p class="panel-hint">Red/Blue excess-barrier shift in (|Δh|, E_f)</p>
           <svg id="fw-diff-svg" class="svg-plot"></svg>
         </article>
@@ -301,29 +301,29 @@
     <!-- ================================================================== -->
     <section id="lab-stability" class="lab-section" role="tabpanel">
       <div class="lab-header">
-        <h3 data-i18n="lab3Title">微小摂動と1点スパイクによる距離の変化</h3>
-        <p data-i18n="lab3Desc">同じ格子上で摂動前後の場を比較します。ここでの TLB は高さ特徴を使わない構造項（α = 0）です。τ を変えて有界化の効果を調べられます。</p>
+        <h3 data-i18n="lab3Title">Distances under small perturbations and single-pixel spikes</h3>
+        <p data-i18n="lab3Desc">Compare two fields on the same grid. TLB here uses the structural term alone (α = 0). Vary τ to see how bounding the kernel affects the measured distance.</p>
       </div>
 
       <!-- Experiment A: 1-Pixel Spike Sweep -->
       <div class="exp-card">
-        <h4 data-i18n="expATitle">実験 A：1-px 高振幅スパイク耐性（25×25 Duffing 二重井戸，スパイク面積 η = 0.16%）</h4>
+        <h4 data-i18n="expATitle">Experiment A: 1-Pixel Spike Amplitude Sweep (25×25 Duffing, spike area η = 0.16%)</h4>
         <div class="toolbar" style="margin-bottom:12px;">
           <div class="ctrl-group">
-            <label class="ctrl-label" for="st-amp" data-i18n="lblSpikeAmp">スパイクの高さ変化 |ΔH|</label>
+            <label class="ctrl-label" for="st-amp" data-i18n="lblSpikeAmp">Spike amplitude |ΔH|</label>
             <input id="st-amp" type="range" min="0" max="50" step="1" value="20" style="width:165px;">
             <span class="ctrl-val" id="st-amp-val">20.0</span>
           </div>
           <div class="ctrl-group">
-            <label class="ctrl-label" for="st-tau" data-i18n="lblCapScale">有界カーネル上限 τ</label>
+            <label class="ctrl-label" for="st-tau" data-i18n="lblCapScale">Bounded Kernel Cap τ</label>
             <input id="st-tau" type="range" min="0.5" max="6.0" step="0.5" value="2.0" style="width:110px;">
             <span class="ctrl-val" id="st-tau-val">2.0</span>
           </div>
           <div class="ctrl-group">
-            <label class="ctrl-label" for="st-sign" data-i18n="lblSpikeSign">符号</label>
+            <label class="ctrl-label" for="st-sign" data-i18n="lblSpikeSign">Sign</label>
             <select id="st-sign">
-              <option value="neg" data-i18n="signNeg">負スパイク (−)</option>
-              <option value="pos" data-i18n="signPos">正スパイク (+)</option>
+              <option value="neg" data-i18n="signNeg">Negative Spike (−)</option>
+              <option value="pos" data-i18n="signPos">Positive Spike (+)</option>
             </select>
           </div>
         </div>
@@ -333,7 +333,7 @@
           <div class="score-card"><small>Finite H₀ PH (d_B)</small><div class="score-val" id="st-out-phfin">—</div></div>
           <div class="score-card highlight"><small>MPCOT Co-Orbit W₁</small><div class="score-val" id="st-out-cw1">—</div></div>
           <div class="score-card highlight"><small>Bounded TLB₁ (τ)</small><div class="score-val" id="st-out-tlbcap">—</div></div>
-          <div class="score-card highlight"><small data-i18n="robustRatioLabel">距離の比（Extended PH / 有界 TLB₁）</small><div class="score-val" id="st-out-ratio" style="color:var(--emerald);">—</div></div>
+          <div class="score-card highlight"><small data-i18n="robustRatioLabel">Distance ratio (Extended PH / bounded TLB₁)</small><div class="score-val" id="st-out-ratio" style="color:var(--emerald);">—</div></div>
         </div>
 
         <div class="grid-3">
@@ -351,11 +351,11 @@
 
       <!-- Experiment B: Twig-Splitting & Flat Plateau -->
       <div class="exp-card">
-        <h4 data-i18n="expBTitle">実験 B：短い枝と平坦領域の摂動</h4>
-        <p class="panel-hint" data-i18n="twigExplain">4頂点の高さ (0, 1, 2, 1) の末端を 1 − ε に変えると、加法定数を除いた入力差は ε/2 です。この例の端点ボトルネック距離と MPCOT の構造距離を比較します。</p>
+        <h4 data-i18n="expBTitle">Experiment B: Perturbing a short branch and a flat plateau</h4>
+        <p class="panel-hint" data-i18n="twigExplain">Change the last height in (0, 1, 2, 1) to 1 − ε. The input distance modulo additive constants is ε/2. Compare the endpoint bottleneck and MPCOT structural distances in this example.</p>
         <div class="toolbar" style="margin-bottom:10px;">
           <div class="ctrl-group">
-            <label class="ctrl-label" for="st-eps" data-i18n="lblEps">入力摂動 ε</label>
+            <label class="ctrl-label" for="st-eps" data-i18n="lblEps">Input Perturbation ε</label>
             <input id="st-eps" type="range" min="0" max="0.2" step="0.005" value="0.05" style="width:180px;">
             <span class="ctrl-val" id="st-eps-val">0.050</span>
           </div>
@@ -377,23 +377,23 @@
     <!-- ================================================================== -->
     <section id="lab-merger" class="lab-section" role="tabpanel">
       <div class="lab-header">
-        <h3 data-i18n="lab4Title">2D 非圧縮 Navier–Stokes 同符号渦合体（周期トーラス T²）&amp; FGW 追跡</h3>
-        <p data-i18n="lab4Desc">周期トーラス上の2次元 Navier–Stokes 方程式を擬スペクトル法と RK4 で解いた17フレームです。渦度と流れ関数について、FGW カップリングから推定した渦の対応を比較できます。</p>
+        <h3 data-i18n="lab4Title">2D Incompressible Navier–Stokes Vortex Merger on Torus T² &amp; FGW Tracking</h3>
+        <p data-i18n="lab4Desc">Explore 17 frames of a periodic 2D Navier–Stokes simulation computed with a pseudo-spectral solver and RK4. Compare vortex correspondences estimated from FGW couplings of vorticity and stream function.</p>
       </div>
 
       <div class="toolbar">
         <div class="ctrl-group">
-          <button type="button" class="btn btn-primary" id="ns-play">▶ 再生</button>
-          <label class="ctrl-label" for="ns-time" data-i18n="lblTime">時刻 t</label>
+          <button type="button" class="btn btn-primary" id="ns-play">▶ Play</button>
+          <label class="ctrl-label" for="ns-time" data-i18n="lblTime">Time t</label>
           <input id="ns-time" type="range" min="0" max="16" step="1" value="0" style="width:190px;">
           <span class="ctrl-val" id="ns-time-val" style="min-width:60px;">t = 0.00</span>
-          <button type="button" class="btn" id="ns-jump-merger" data-i18n="btnJumpMerger">t ≈ 2.0（合体時刻へ）</button>
+          <button type="button" class="btn" id="ns-jump-merger" data-i18n="btnJumpMerger">Jump to Merger (t ≈ 2.0)</button>
         </div>
         <div class="ctrl-group">
-          <label class="ctrl-label" for="ns-var" data-i18n="lblFieldVar">解析対象スカラー場</label>
+          <label class="ctrl-label" for="ns-var" data-i18n="lblFieldVar">Tracked Scalar Field</label>
           <select id="ns-var">
-            <option value="omega" data-i18n="varOmega">渦度 ω（個々の渦核の合体を解像）</option>
-            <option value="psi" data-i18n="varPsi">流れ関数 ψ（大域的な循環・流量）</option>
+            <option value="omega" data-i18n="varOmega">Vorticity ω (resolves individual core merger)</option>
+            <option value="psi" data-i18n="varPsi">Stream Function ψ (global circulation &amp; flux)</option>
           </select>
         </div>
         <span class="inspector-pill" id="ns-frame-badge" style="margin-left:auto;">—</span>
@@ -401,24 +401,24 @@
 
       <div class="grid-2" style="margin-bottom:14px;">
         <article class="panel">
-          <div class="panel-head"><h4 data-i18n="panelTorusTitle">周期トーラス T² 上の流れ（ω 色マップ + ψ 等高線）</h4></div>
+          <div class="panel-head"><h4 data-i18n="panelTorusTitle">Periodic Torus T² Flow (ω Colormap + ψ Contours + Advected Particles)</h4></div>
           <div class="canvas-wrap compact"><canvas id="ns-canvas"></canvas></div>
         </article>
         <article class="panel">
-          <div class="panel-head"><h4 data-i18n="panelNsBarcodeTitle">時刻 t の Flow-Area Barcode（Reeb グラフの β₁ = 1）</h4></div>
+          <div class="panel-head"><h4 data-i18n="panelNsBarcodeTitle">Flow-Area Barcode at Time t (Reeb graph β₁ = 1)</h4></div>
           <svg id="ns-barcode-svg" class="svg-plot"></svg>
         </article>
       </div>
 
       <div class="grid-2">
         <article class="panel">
-          <div class="panel-head"><h4 data-i18n="panelTrackTitle">FGW 渦コア時系列トラッキング</h4></div>
+          <div class="panel-head"><h4 data-i18n="panelTrackTitle">FGW Vortex Core Tracking (Width ∝ Area · ▼ Merge / ▲ Split)</h4></div>
           <svg id="ns-track-svg" class="svg-plot"></svg>
         </article>
         <article class="panel">
-          <div class="panel-head"><h4 data-i18n="panelPeakTitle">フレーム間の距離とエンストロフィー Z(t)</h4></div>
+          <div class="panel-head"><h4 data-i18n="panelPeakTitle">Frame-to-frame distances and enstrophy Z(t)</h4></div>
           <svg id="ns-peak-svg" class="svg-plot"></svg>
-          <div class="callout-note" data-i18n="mergerPeakNote">距離は隣接フレームを比較した計算値です。渦度と流れ関数の切り替えで、渦の合流前後の変化を調べられます。</div>
+          <div class="callout-note" data-i18n="mergerPeakNote">Each distance compares two consecutive frames. Switch the scalar field to inspect how vorticity and stream function change around the merger.</div>
         </article>
       </div>
     </section>
@@ -428,24 +428,24 @@
     <!-- ================================================================== -->
     <section id="lab-fields" class="lab-section" role="tabpanel">
       <div class="lab-header">
-        <h3 data-i18n="lab5Title">合成速度場の分解、FGW 補間とバリセンター</h3>
-        <p data-i18n="lab5Desc">解析式で生成した後流と渦を Natural HHD と最小二乗法で比較します。非等間隔の渦サンプルは両手法とも等間隔に再標本化します。下の図は双極子と四重極の数値 FGW カップリングに基づく補間です。</p>
+        <h3 data-i18n="lab5Title">Synthetic velocity fields, FGW interpolation and barycenters</h3>
+        <p data-i18n="lab5Desc">Compare Natural HHD and least-squares reconstructions on two analytic flows. Both methods use uniform resampling for the nonuniform vortex sample. Below, a numerical FGW coupling interpolates a dipole and a quadrupole.</p>
       </div>
 
       <!-- Part A: Synthetic velocity fields -->
       <div class="toolbar">
         <div class="ctrl-group">
-          <label class="ctrl-label" for="field-dataset" data-i18n="fieldDatasetLabel">合成速度場</label>
+          <label class="ctrl-label" for="field-dataset" data-i18n="fieldDatasetLabel">Synthetic velocity field</label>
           <select id="field-dataset">
-            <option value="syntheticWake" data-i18n="fieldWake">後流の渦対（等間隔格子）</option>
-            <option value="syntheticVortex" data-i18n="fieldVortex">一様流と単一渦（非等間隔格子）</option>
+            <option value="syntheticWake" data-i18n="fieldWake">Wake vortex pair (uniform grid)</option>
+            <option value="syntheticVortex" data-i18n="fieldVortex">Vortex in a uniform current (nonuniform grid)</option>
           </select>
         </div>
         <div class="ctrl-group">
-          <label class="ctrl-label" for="field-mode" data-i18n="fieldModeLabel">流れ関数 ψ の抽出法</label>
+          <label class="ctrl-label" for="field-mode" data-i18n="fieldModeLabel">Stream Function ψ Extraction</label>
           <select id="field-mode">
-            <option value="hhd" data-i18n="fieldHHD">Natural HHD（背景一様風を除去して渦を抽出）</option>
-            <option value="lsq" data-i18n="fieldLSQ">Least-Squares（背景流を含む全流線 ψ）</option>
+            <option value="hhd" data-i18n="fieldHHD">Natural HHD (Harmonic Background Wind Removed)</option>
+            <option value="lsq" data-i18n="fieldLSQ">Least-Squares (Total Streamlines Including Mean Wind)</option>
           </select>
         </div>
         <div class="ctrl-group">
@@ -459,7 +459,7 @@
         </div>
       </div>
 
-      <p class="panel-hint" data-i18n="fieldEnergyNote">数値は各成分と入力場のエネルギー比です。Natural HHD の各成分は直交しない場合があり、棒の幅は成分エネルギーの合計で正規化しています。</p>
+      <p class="panel-hint" data-i18n="fieldEnergyNote">Percentages give each component’s energy relative to the input. Natural HHD components can overlap in energy, so bar widths are normalized by their sum.</p>
 
       <div class="grid-3" style="margin-bottom:16px;">
         <article class="panel">
@@ -478,16 +478,16 @@
 
       <!-- Part B: FGW interpolation -->
       <div class="exp-card">
-        <h4 data-i18n="geoSectionTitle">双極子から四重極への FGW 補間</h4>
+        <h4 data-i18n="geoSectionTitle">FGW interpolation from a dipole to a quadrupole</h4>
         <div class="toolbar" style="margin-bottom:12px;">
           <div class="geo-endpoints">
             <div class="geo-thumb">
               <canvas id="geo-dip-canvas"></canvas>
               <small>Dipole (λ=0)</small>
             </div>
-            <button type="button" class="btn btn-primary" id="geo-play">▶ 再生</button>
+            <button type="button" class="btn btn-primary" id="geo-play">▶ Play</button>
             <div class="ctrl-group">
-              <label class="ctrl-label" for="geo-lambda" data-i18n="lblLambda">補間比率 λ</label>
+              <label class="ctrl-label" for="geo-lambda" data-i18n="lblLambda">Interpolation weight λ</label>
               <input id="geo-lambda" type="range" min="0" max="10" step="1" value="5" style="width:165px;">
               <span class="ctrl-val" id="geo-lambda-val">λ = 0.50</span>
             </div>
@@ -506,9 +506,9 @@
 
       <!-- Part C: FGW barycenter -->
       <div class="exp-card">
-        <h4 data-i18n="barySectionTitle">雑音を加えた双極子の FGW バリセンター</h4>
+        <h4 data-i18n="barySectionTitle">FGW barycenter of noisy dipoles</h4>
         <div class="panel" style="max-width:650px; box-shadow:none;">
-          <div class="panel-head"><h4 data-i18n="baryCdfTitle">10個の標本と推定平均の Co-Orbit CDF</h4></div>
+          <div class="panel-head"><h4 data-i18n="baryCdfTitle">Co-orbit CDFs of ten samples and their estimated mean</h4></div>
           <svg id="bary-cdf-svg" class="svg-plot"></svg>
           <div class="callout-note" id="bary-stats"></div>
         </div>
@@ -517,7 +517,7 @@
   </main>
 
   <footer class="site-footer">
-    <p data-i18n="footerNote">格子の位相と TLB はブラウザで数値計算します。時系列追跡・合成速度場の分解・FGW 補間は VectorField で計算したデータを表示します。</p>
+    <p data-i18n="footerNote">Grid topology and TLB are computed numerically in the browser. Tracking, synthetic field decomposition, and FGW interpolation use data generated with VectorField.</p>
   </footer>
 
   <script type="module" src="./demo/js/main.js"></script>

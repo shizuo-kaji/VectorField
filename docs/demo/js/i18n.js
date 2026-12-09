@@ -300,7 +300,7 @@ export const I18N = {
   },
 };
 
-let currentLang = "ja";
+let currentLang = "en";
 const listeners = new Set();
 
 export function getLang() {

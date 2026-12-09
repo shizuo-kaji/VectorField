@@ -1,19 +1,19 @@
-# 外部の格子速度ファイルと LIC
+# Gridded velocity files and line integral convolution
 
-CSV の各行を物理点 `(x, y)` と速度 `(u, v)` として読み込むと、そのまま速度照会・流線図・位相解析に渡せる。付属の合成速度場をリポジトリ直下で表示するには、次を実行する。
+Each CSV row gives a physical point `(x, y)` and its velocity `(u, v)`. The resulting field supports velocity queries, streamline plots, and topology analysis. To plot the bundled synthetic velocity fields, run these commands from the repository root.
 
 ```sh
 python examples/plot_field_file.py examples/data/synthetic_vortex.csv --output vortex.png
 python examples/plot_field_file.py examples/data/synthetic_wake.csv --output wake.png
 ```
 
-CSV 引数には作業ディレクトリ外のファイルも指定できる。引数を省くとスクリプトの隣の `data/synthetic_vortex.csv` を開く。[表示用スクリプト](../examples/plot_field_file.py)
+The script also accepts CSV files outside the working directory. With no file argument, it opens `data/synthetic_vortex.csv` relative to the script. [Plotting script](../examples/plot_field_file.py)
 
-![一様流に重ねた合成渦の流線図と LIC 画像](synthetic-vortex-lic.png)
+![Streamlines and line integral convolution of a synthetic vortex in a uniform current](synthetic-vortex-lic.png)
 
-左の色は速さ、矢印は流れの向きを表す。右の LIC では、渦の中心を回る筋と、その外側を下流へ抜ける筋を同じ座標で追える。
+On the left, color indicates speed and arrows show flow direction. The line integral convolution (LIC) image on the right uses the same coordinates. Its streaks trace the flow around the vortex center and the current passing downstream on either side.
 
-## 座標付き CSV
+## Coordinate CSV files
 
 ```python
 from vectorfield import read_field_csv, write_field_csv, plot_lic
@@ -25,13 +25,13 @@ ax = plot_lic(field)
 write_field_csv("export.csv", field)
 ```
 
-ヘッダーの既定値は `x,y,u,v`。独自のヘッダーには `columns=("X", "Y", "Ux", "Uy")`、ヘッダーなしの数値表には `columns=(0, 1, 2, 3)` のように列を指定する。行順は自由で、座標から昇順の軸と `values[j, i, :]` を再構成する。直積格子の各座標対に有限の速度が一組必要で、欠測や重複があれば例外を返す。曲線座標格子の点列を扱う際には、元の幾何に応じた補間方法を選ぶ。
+The default column names are `x,y,u,v`. For custom headers, pass the column names, for example `columns=("X", "Y", "Ux", "Uy")`. For a numeric table without a header, pass column indices such as `columns=(0, 1, 2, 3)`. Rows may appear in any order. The reader reconstructs ascending axes and `values[j, i, :]` from the coordinates. Each coordinate pair on the Cartesian product of the axes must have exactly one finite velocity vector. Missing or duplicate samples raise an exception. For samples on a curvilinear grid, choose an interpolation method suited to the original geometry.
 
-書き出し順は y ごとに x の昇順。17桁の有効数字で binary64 の座標と値を保存する。周期・不透過壁を指定した格子では、ヘッダー前の `# vectorfield-grid-v1` 行が周期長と境界条件を保存する。メタデータを持たないファイルは観測窓として読み込み、`read_field_csv(path, grid=known_grid)` で手元の格子と座標を照合してその境界条件を使える。
+The writer emits rows in ascending y order with x increasing fastest. It saves binary64 coordinates and values with 17 significant digits. For grids with periodic axes or impermeable walls, a `# vectorfield-grid-v1` line before the header records the periods and boundary conditions. The reader treats a file without grid metadata as a cropped observation window. Pass `read_field_csv(path, grid=known_grid)` to check the coordinates against a known grid and use its boundary conditions.
 
-## 成分別 RAW
+## Separate RAW component files
 
-各ファイルはヘッダーのない一成分の配列で、x が最も速く変化する。グリッドと、バイト順を含む浮動小数点形式を指定する。
+Each file holds one component as a headerless array with x varying fastest. Supply the grid and floating-point format, including the byte order.
 
 ```python
 import numpy as np
@@ -42,11 +42,11 @@ field = read_raw_components("u.raw", "v.raw", grid=grid, dtype="<f8")
 write_raw_components("export-u.raw", "export-v.raw", field, dtype=">f4")
 ```
 
-`<` はリトルエンディアン、`>` はビッグエンディアン、`f4` と `f8` は4バイトと8バイトを表す。各ファイルの長さを `ny * nx * itemsize` と照合する。上の書き出し例では値が単精度に丸められる。RAW を受け渡す際は、座標・単位・成分順・型をファイルに添える。
+`<` denotes little-endian and `>` denotes big-endian. `f4` and `f8` denote four- and eight-byte floating-point values. The reader checks each file's length against `ny * nx * itemsize`. The write example above rounds values to single precision. When sharing RAW files, include the coordinates, units, component order, and data type.
 
-## 同梱する合成速度場
+## Bundled synthetic velocity fields
 
-二つの CSV は、このプロジェクト用に定義した無次元の流れ関数から生成したもので、ライセンスは本体と同じ [MIT License](../LICENSE)。領域はどちらも `[0, 8] × [-2, 2]` の観測窓である。速度には次の式の解析微分を使う。
+The two CSV files are generated from dimensionless stream functions defined for this project. They share the package's license. Both use the observation window `[0, 8] × [-2, 2]`. The velocity components are analytic derivatives of the stream function below. [MIT License](../LICENSE)
 
 $$
 \psi(x,y)=U y+\sum_k A_k\exp\!\left[-\tfrac12\left(
@@ -54,20 +54,20 @@ $$
 \right)\right],\qquad (u,v)=(\partial_y\psi,-\partial_x\psi).
 $$
 
-| ファイル | 格子 (行 × 列) | 一様流 $U$ | 渦のパラメータ $(A,x_k,y_k,s_x,s_y)$ |
+| File | Grid (rows × columns) | Uniform current $U$ | Vortex parameters $(A,x_k,y_k,s_x,s_y)$ |
 | --- | --- | --- | --- |
-| [単一渦](../examples/data/synthetic_vortex.csv) | 非等間隔 33 × 65 | 0.8 | $(2.2,3.6,0.1,1.0,0.67)$ |
-| [後流の対渦](../examples/data/synthetic_wake.csv) | 等間隔 17 × 33 | 0.55 | $(1.15,3.75,-0.68,1.1,0.52)$ と $(-1.15,3.75,0.68,1.1,0.52)$ |
+| [Single vortex](../examples/data/synthetic_vortex.csv) | Nonuniform, 33 × 65 | 0.8 | $(2.2,3.6,0.1,1.0,0.67)$ |
+| [Wake vortex pair](../examples/data/synthetic_wake.csv) | Uniform, 17 × 33 | 0.55 | $(1.15,3.75,-0.68,1.1,0.52)$ and $(-1.15,3.75,0.68,1.1,0.52)$ |
 
-単一渦では各軸で等分した $t\in[-1,1]$ を $0.8t+0.2t^3$ で変換し、領域の中心付近を細かく採る。後流の対渦は中心線を挟んで逆方向に回り、等間隔の観測窓上で Natural HHD による背景流の分離を試せる。次のコマンドは両 CSV を `examples/data/` に再生成する。出力先を変えるにはディレクトリを引数に渡す。[生成スクリプト](../examples/generate_synthetic_fields.py)
+For the single vortex, the generator maps equally spaced samples of $t\in[-1,1]$ through $0.8t+0.2t^3$ along each axis, giving finer spacing near the center. The wake has counter-rotating vortices on either side of the centerline. Its uniform grid can be used to separate the background flow with Natural HHD. The following command regenerates both CSVs in `examples/data/`. Pass a directory argument to write them elsewhere. [Generator](../examples/generate_synthetic_fields.py)
 
 ```sh
 python examples/generate_synthetic_fields.py
 ```
 
-## LIC の数値画像
+## Computing the LIC image
 
-`line_integral_convolution(field)` は各格子点の流線に沿ったテクスチャ平均を `(ny, nx)` の NumPy 配列で返す。速度・テクスチャを双線形補間し、速度の長さを1に揃えて中点法で前後に進む。中心を一度数え、各方向に `steps` 回まで進み、実際に得た点数で割る。観測窓から出る場合や停留点ではその方向の追跡を終え、周期軸では継ぎ目をまたぐ。両方向を等しく重み付けするので、速度の符号を反転しても同じ模様になる。
+`line_integral_convolution(field)` returns a NumPy array of shape `(ny, nx)`. Each value is the average texture intensity along the streamline through that grid point. The algorithm interpolates velocity and texture bilinearly, normalizes the velocity to unit length, and advances in both directions using the midpoint method. It counts the center once, takes up to `steps` steps in each direction, and divides by the number of samples actually obtained. Tracing stops in a direction if it leaves the observation window or reaches a stagnation point. It crosses the seam on a periodic axis. Both directions carry equal weight, so reversing the velocity preserves the texture pattern.
 
 ```python
 from vectorfield import line_integral_convolution
@@ -75,6 +75,6 @@ from vectorfield import line_integral_convolution
 image = line_integral_convolution(field, steps=12, seed=17)
 ```
 
-`step_size` は物理座標での1ステップの長さで、既定値は継ぎ目を含めた最小格子間隔。`steps=0` で入力テクスチャを得る。固定の `seed` でノイズを再現でき、`noise=` に任意の有限な格子画像を渡すこともできる。図の例は CSV を表示用の256 × 128格子に補間し、階調範囲を0.35〜0.65に設定して筋を見やすくした。この表示用の細分化は追加の観測値を意味しない。
+`step_size` is the length of one step in physical coordinates. Its default is the smallest grid spacing, including periodic seams. With `steps=0` the result is the input texture. Specify a `seed` for reproducible noise, or pass any finite grid image as `noise=`. The example image interpolates the CSV onto a 256 × 128 display grid and uses an intensity range of 0.35 to 0.65 to bring out the streaks. This refinement affects only the display resolution.
 
-画素ごとの Python ループを避け、行ブロックごとに全開始点の座標を一括更新する。等間隔軸の区間位置は算術で求め、速度・テクスチャの照会には SciPy の線形補間を使用する。192 × 256 の二重周期格子で各方向12ステップを計算した所要時間は **0.152 秒**（Windows 11、Intel Core Ultra 9 285K、Python 3.13.12、NumPy 2.4.2、SciPy 1.17.0、1回ウォームアップ後の7回中央値）。同じ入力で再計測できる。[ベンチマーク](../benchmarks/benchmark_analysis.py)
+The implementation updates all starting points in a block of rows together. On uniformly spaced axes it locates intervals arithmetically and uses SciPy linear interpolation for velocity and texture queries. On a doubly periodic 192 × 256 grid, 12 steps in each direction took **0.152 seconds** (median of seven runs after one warm-up, Windows 11, Intel Core Ultra 9 285K, Python 3.13.12, NumPy 2.4.2, SciPy 1.17.0). The benchmark reproduces the same input. [Benchmark](../benchmarks/benchmark_analysis.py)

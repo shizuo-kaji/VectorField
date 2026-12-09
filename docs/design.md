@@ -1,30 +1,30 @@
-# 統合設計
+# Package design
 
-## 座標とデータの所有権
+## Coordinates and data ownership
 
-`Grid2D(x, y)` が物理座標、周期長、境界の意味を所有する。行 `j`、列 `i` の観測点は `(x[i], y[j])` にあり、位相計算の頂点番号は `j * nx + i` となる。軸は有限かつ狭義単調増加とし、周期軸では重複する終点を省く。`periods=(Lx, None)` は x 方向だけ周期的な円筒を表す。両方向が周期的なときは境界がなく、物理壁を持つ `boundary="no_flux"` では格子速度の法線成分を検査する。通常の観測窓は `"cropped"` とする。
+`Grid2D(x, y)` stores the physical coordinates, axis periods, and boundary conditions. The sample in row `j` and column `i` lies at `(x[i], y[j])`. Topological algorithms number this vertex `j * nx + i`. Each axis must contain finite, strictly increasing coordinates. Periodic axes omit the duplicate endpoint. For example, `periods=(Lx, None)` describes a cylinder periodic in x. A doubly periodic grid has no boundary. For a physical wall with `boundary="no_flux"`, the field checks the normal component of the grid velocity. Use `"cropped"` for an ordinary observation window.
 
-`VectorField2D` は固定格子上の静止場で、読み取り専用の `values[j, i, :]` に速度を保持する。物理座標は `field.grid.x` と `field.grid.y`、速度は `field.u` と `field.v` で参照する。スカラー観測値は配列のまま `ScalarTopology` に渡せる。この入口では整数や有理数を含む入力を一律に浮動小数点化する必要がない。
+`VectorField2D` represents a stationary field on a fixed grid. Its read-only array `values[j, i, :]` holds the velocity. Access the physical coordinates through `field.grid.x` and `field.grid.y` and the velocity components through `field.u` and `field.v`. `ScalarTopology` accepts arrays of scalar observations directly, including integers and rational numbers. Individual algorithms determine the precision they use.
 
-## 補間と数値解析
+## Interpolation and numerical analysis
 
-- 格子の `evaluate(points)` は任意の先頭次元を持つ `(..., 2)` の座標を一括評価する。各軸の区間探索と四隅の双線形結合を使い、周期軸では最後の観測点と次の周期の最初の点が一つのセルを作る。観測窓の外を指定すると例外が返る。
-- 散在観測の RBF は、物理領域内に配置した中心のうち近傍 k 点で `exp(-r²/sigma)` を評価し、二成分を疎な最小二乗法で当てはめる。フィット後は木と係数を再利用し、照会はバッチ単位で実行する。`grid_shape` は中心配置の `(ny, nx)`。観測点での残差と近傍の切り替わりによる不連続があり得る。位相を調べる場合は解析する格子に明示的に `sample_grid` する。
-- `gradient_field`、`hamiltonian_field`、`divergence_curl` は軸ごとの物理間隔を使う。`integrate_field` は左下をゼロとして y 方向、次に x 方向の経路積分を返し、非保存場では選んだ経路に依存する。
-- `fft_helmholtz_hodge_decomposition` は等間隔の二重周期格子上で速度を勾配成分、Hamiltonian 成分、離散調和成分に直交分解する。平均ゼロの両ポテンシャルも Fourier 空間で求める。偶数長の軸では実数スペクトル微分の Nyquist 周波数をゼロとし、両方の微分が消えるモードと平均流を調和成分に入れる。観測窓に周期延長を課す場合は `periodic_extension=True` を指定する。その結果の定義域は延長後のトーラスとなる。
-- `build_koopman_generator(field)` は観測量に作用する `u∂x + v∂y` の CSR 行列を作る。軸ごとの疎な差分をテンソル積で組み立て、必要なら指定頂点への制約行を末尾に足す。Scharr 版は等間隔格子で直交方向の平滑化も行う。
+- For a gridded field, `evaluate(points)` accepts coordinates of shape `(..., 2)` with any number of leading dimensions. It locates the interval on each axis and combines the four corner values by bilinear interpolation. On a periodic axis, the last sample and the first sample of the next period bound a cell. Queries outside a cropped window raise an exception.
+- For scattered observations, the RBF interpolator evaluates `exp(-r²/sigma)` at the nearest k centers in the physical domain and fits both velocity components by sparse least squares. Batched queries reuse the fitted search tree and coefficients. `grid_shape` gives the center layout in `(ny, nx)` order. The fit can have residuals at observation points, and a change of nearest centers can introduce a discontinuity. For topology analysis, call `sample_grid` on the grid you intend to analyze.
+- `gradient_field`, `hamiltonian_field`, and `divergence_curl` use the physical spacing along each axis. `integrate_field` sets the integral to zero at the lower left and integrates first along y, then along x. For a nonconservative field the result depends on the chosen path.
+- `fft_helmholtz_hodge_decomposition` orthogonally decomposes velocity into gradient, Hamiltonian, and discrete harmonic components on a uniform, doubly periodic grid. It also computes both zero-mean potentials in Fourier space. On an even-length axis, the real spectral derivative has a zero multiplier at the Nyquist frequency. Modes for which both derivatives vanish, including the mean flow, enter the harmonic component. To impose a periodic extension on a cropped window, specify `periodic_extension=True`. The resulting field is defined on the extended torus.
+- `build_koopman_generator(field)` constructs a CSR matrix for the operator `u∂x + v∂y` acting on observables. It assembles the sparse derivatives on each axis by tensor product and can append constraint rows for selected vertices. The Scharr variant also smooths in the direction perpendicular to each derivative on a uniform grid.
 
-## 位相解析で仮定する対象
+## Assumptions in topology analysis
 
-`ScalarTopology` は入力された標本と明示した辺だけを使う。`axial` は四近傍、`eight` は八近傍、`pl-main` と `pl-anti` は各セルに選んだ対角線を一本入れた三角形分割の辺を使う。隣接関係は結果を変え得るため、コンストラクターで選択する。H0 は binary64 の高さで同値レベルを一括処理する。初回の H0 計算で隣接表を準備し、同じ格子の次のフレームから再利用する。Reeb 順序と帯域連結性では整数・有理数を保持する。完全な順序関係を求める参照実装は既定で 128 頂点までとし、より大きな入力での H0 や個別の帯域照会は独立に実行できる。
+`ScalarTopology` uses the supplied samples and the edges selected at construction. `axial` uses four neighbors, `eight` uses eight, and `pl-main` and `pl-anti` use the edges of a triangulation with one chosen diagonal per cell. This choice can change the resulting topology. For H0 persistence, the implementation converts heights to binary64 and processes equal levels together. The first H0 computation builds the adjacency list for reuse on subsequent frames of the same grid. Reeb ordering and band connectivity preserve integer and rational values. The reference implementation for the complete order relation defaults to a limit of 128 vertices. H0 persistence and individual band queries can run independently on larger inputs.
 
-`VelocityTopology` は速度スナップショットを固定し、その格子上の双線形場を解析する。平衡点、既定パラメーターによる分離軌道の順に、要求された段階まで計算して再利用する。セルをブロック単位で調べ、速度成分の符号からゼロ点の候補を絞る。残ったセルでは丸め誤差に配慮した元の双線形方程式の解法を使う。追跡結果には未解決の枝と停止理由も残る。`planar_cot(domain="auto")` は外側の閉軌道帯と接続が条件を満たす場合に語を返す。観測窓、分離軌道の追跡精度、対象の位相によっては復元条件を満たせず、例外からその理由を読める。
+`VelocityTopology` works with a fixed velocity snapshot and the bilinear field on its grid. It computes and caches equilibria and, on request, separatrices traced with the default parameters. It scans cells in blocks and uses the signs of the velocity components to identify cells that may contain a zero. In those cells it solves the original bilinear equations with allowances for rounding error. Tracing results retain unresolved branches and their stopping reasons. `planar_cot(domain="auto")` returns a word when the outer band of closed orbits and the connections satisfy the reconstruction conditions. If the observation window, tracing accuracy, or topology prevents reconstruction, the exception gives the reason.
 
-既知の軌道木を表す `DiskPCOT` は高さ、エッジ、境界印、時間方向を明示する。軌道木同士の厳密な距離計算はこの入力契約に基づく。格子から得た平面 COT 語には、厳密な帯の高さや物理境界の値を自動で与えていない。[位相解析ガイド](topology.md)
+`DiskPCOT` represents a known orbit tree with explicit heights, edges, boundary marks, and time orientation. Exact distances between orbit trees require these inputs. Extracting a planar COT word from grid samples leaves the exact band heights and the physical boundary value unspecified. [Topology guide](topology.md)
 
-## 時系列への拡張
+## Time series
 
-`VectorFieldSeries` は一つの格子と単調増加時刻を持ち、速度配列の形は `(nt, ny, nx, 2)` とする。時刻間を線形補間するため、`at(t)` の結果は既存の静止場 API にそのまま渡せる。少数の粒子位置で速度が必要なときは `evaluate(t, points)` が前後のフレームの該当セルを直接評価する。系列全体はメモリ上に保持する。
+`VectorFieldSeries` stores one grid, strictly increasing times, and a velocity array of shape `(nt, ny, nx, 2)`. It interpolates linearly in time, so `at(t)` returns a snapshot suitable for the stationary-field API. For velocities at a few particle positions, `evaluate(t, points)` evaluates just the relevant cells in the two bracketing frames. The entire series stays in memory.
 
 ```python
 import numpy as np
@@ -39,23 +39,23 @@ snapshot = series.at(0.5)
 critical_points = VelocityTopology(snapshot).equilibria()
 ```
 
-各フレームの流線と分離軌道は、その時刻で固定した速度に対応する。将来の粒子軌跡の積分には `evaluate(t, points)`、特徴追跡には各スナップショットの平衡点・接続と時刻を使える。移動格子、フレーム間の特徴対応、分岐と消滅の判定は今後の拡張対象とする。
+Each frame's streamlines and separatrices correspond to the velocity at that instant. A particle-trajectory integrator can use `evaluate(t, points)` for time-dependent velocities. For tracking, each snapshot supplies its equilibria, connections, and time. Moving grids, matching these critical features between frames, and detecting their bifurcations and disappearance are possible extensions.
 
-## 検証
+## Verification
 
-解析解のある非等方周期場で FFT の二成分とポテンシャルを個別に照合し、Duffing 系で格子速度から COT 語までを検査する。補間には非等間隔・周期継ぎ目・域外照会、位相には同値レベル・有理数・未確定枝・複合ファイバーの回帰ケースを含む。描画テストは物理座標と周期継ぎ目の線分を検査する。性能測定では出力の照合を行い、乱数シード、格子サイズ、反復回数を記録する。[再現用ベンチマーク](../benchmarks/benchmark_analysis.py)
+Tests compare both FFT components and their potentials separately with an analytic solution on an anisotropic periodic grid. The Duffing system exercises the full path from sampled velocities to a COT word. Interpolation cases cover nonuniform spacing, periodic seams, and out-of-domain queries. Topology cases cover equal levels, rational values, unresolved branches, and compound fibers. Plotting tests check physical coordinates and line segments at periodic seams. The benchmark checks the computed outputs and records the random seed, grid size, and number of repetitions. [Reproducible benchmark](../benchmarks/benchmark_analysis.py)
 
-## 性能の実測例
+## Measured performance
 
-Intel Core Ultra 9 285K、Windows 11、Python 3.13.12、NumPy 2.4.2、SciPy 1.17.0 で計測した。OpenMP、MKL、OpenBLAS のスレッド数は 1、乱数シードは 20261206。各操作を一度ウォームアップし、7 回の中央値を示す。
+The measurements below used an Intel Core Ultra 9 285K with Windows 11, Python 3.13.12, NumPy 2.4.2, and SciPy 1.17.0. OpenMP, MKL, and OpenBLAS each used one thread. The random seed was 20261206. Each time is the median of seven runs after one warm-up.
 
-| 操作 | 入力 | 統合前（1fe0abf） | 統合版 |
+| Operation | Input | Before integration (`1fe0abf`) | Integrated version |
 | --- | --- | ---: | ---: |
-| RBF の速度照会 | 32,768 点、256 中心、近傍 8 | 269.37 ms | 20.79 ms |
-| Koopman 行列の構築 | 96 × 128 格子 | 222.74 ms | 1.34 ms |
-| 双線形速度の照会 | 非等間隔格子、131,072 点 | — | 32.84 ms |
-| FFT 分解と二つのポテンシャル | 192 × 256 格子 | — | 3.49 ms |
-| 速度モデルの構築と平衡点の初回抽出 | 193 × 257 格子、16 平衡点 | — | 0.95 ms |
-| H0 持続性 | 64 × 80、四近傍の隣接表を準備済み | — | 12.15 ms |
+| RBF velocity queries | 32,768 points, 256 centers, 8 nearest neighbors | 269.37 ms | 20.79 ms |
+| Koopman matrix assembly | 96 × 128 grid | 222.74 ms | 1.34 ms |
+| Bilinear velocity queries | Nonuniform grid, 131,072 points | — | 32.84 ms |
+| FFT decomposition and both potentials | 192 × 256 grid | — | 3.49 ms |
+| Velocity model construction and first equilibrium extraction | 193 × 257 grid, 16 equilibria | — | 0.95 ms |
+| H0 persistence | 64 × 80 grid with precomputed four-neighbor adjacency | — | 12.15 ms |
 
-RBF の比較では同じ係数・中心・照会点を使用した。Koopman は内部の行列係数と全頂点での一次関数への作用を照合した。境界では統合版に二次精度の片側差分を採用している。平衡点の所要時間は候補セルの数に依存する。厳密な円板距離の探索時間と分離軌道の積分時間はこの表の計測対象外である。
+The RBF comparison used the same coefficients, centers, and query points in both versions. The Koopman checks compared matrix coefficients in the interior and the action on linear functions at every vertex. The integrated version uses second-order one-sided differences at the boundary. Equilibrium extraction time depends on the number of candidate cells. The table excludes the cost of computing exact disk distances and integrating separatrices.

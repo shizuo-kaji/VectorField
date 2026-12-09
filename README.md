@@ -4,7 +4,7 @@
 
 Core functionality depends only on NumPy, SciPy, and Matplotlib (with optional PyTorch/OpenCV support for Hamiltonian neural networks). It brings together practical flow-analysis tools—interpolation, Helmholtz–Hodge decomposition, optimal transport, LIC, and time-series vortex tracking—with topological descriptors of 2D flows, including partially Cyclic Ordered Tree (COT) words, sublevel $H_0$ persistence, and **Measured Persistent COT (MPCOT)**.
 
-[Run the interactive demo](#interactive-web-demo) · [Notebooks](notebook/README.md) · [Topology Guide](docs/topology.md) · [Design Notes](docs/design.md)
+[Interactive demo](https://shizuo-kaji.github.io/VectorField/) · [Notebooks](notebook/README.md) · [Topology Guide](docs/topology.md) · [Design Notes](docs/design.md)
 
 ![VectorField analyses of synthetic velocity fields, transport, Duffing flow, and a 2D Navier–Stokes vortex merger](docs/overview.png)
 
@@ -86,7 +86,9 @@ flowchart LR
 
 ## Interactive Web Demo
 
-From the repository or unpacked source distribution, serve the Japanese / English demo locally.
+[Open the interactive demo on GitHub Pages](https://shizuo-kaji.github.io/VectorField/). Use the language switch to view the demo in English or Japanese.
+
+To run the demo locally, start a server from the repository or unpacked source distribution.
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
