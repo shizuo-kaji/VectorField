@@ -127,3 +127,12 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# macOS / editor / local tool caches
+.DS_Store
+.serena/
+
+# Internal research notes and workspace handoff files (excluded from public repo)
+notes/
+research/
+AGENTS.md

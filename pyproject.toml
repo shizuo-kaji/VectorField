@@ -1,25 +1,25 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "vectorfield"
-version = "0.1.0"
-description = "Modern utilities for 2D vector field analysis and visualization"
+version = "0.3.0"
+description = "Interpolation, topology and numerical analysis of planar vector fields"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
 authors = [
   { name = "Shizuo Kaji" },
 ]
-keywords = ["vector-field", "hamiltonian", "koopman", "visualization", "interpolation"]
+keywords = ["vector-field", "hamiltonian", "koopman", "persistence", "COT", "visualization", "interpolation"]
 classifiers = [
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Scientific/Engineering :: Mathematics",
   "Topic :: Scientific/Engineering :: Visualization",
 ]
@@ -29,13 +29,14 @@ dependencies = [
   "scipy>=1.10",
 ]
 
+[project.scripts]
+vectorfield-disk = "vectorfield.topology.disk_cli:main"
+vectorfield-planar = "vectorfield.topology.planar_cli:cli"
+
 [project.optional-dependencies]
 hnn = [
   "opencv-python>=4.8",
   "torch>=2.1",
-]
-hhd = [
-  "pynhhd @ git+https://github.com/bhatiaharsh/naturalHHD.git@master#subdirectory=pynhhd-v1.1",
 ]
 notebook = [
   "jupyter>=1.0",

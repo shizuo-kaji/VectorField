@@ -1,0 +1,10 @@
+include notebook/*.ipynb
+include notebook/README.md
+include examples/*.py
+include examples/data/*.csv
+include docs/*.md
+include docs/*.png
+include docs/index.html docs/.nojekyll
+recursive-include docs/demo *.css *.js *.json
+include benchmarks/benchmark_analysis.py
+recursive-include tests *.py

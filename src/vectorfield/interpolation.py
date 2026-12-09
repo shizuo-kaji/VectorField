@@ -1,45 +1,56 @@
+"""Sparse local Gaussian RBF regression of scattered planar velocities."""
+
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 import numpy.typing as npt
-from scipy.sparse import csc_matrix
+from scipy.sparse import csr_matrix
 from scipy.sparse.linalg import lsqr
 from scipy.spatial import cKDTree
 
-from .core import VectorField2D
-
-Array2D = npt.NDArray[np.float64]
+from .core import Grid2D, VectorField2D, _real_array, _real_scalar, _xy_points
 
 
-def _as_points(values: npt.ArrayLike, *, name: str) -> Array2D:
-    points = np.asarray(values, dtype=float)
-    if points.ndim != 2 or points.shape[1] != 2:
-        raise ValueError(f"{name} must have shape (n, 2).")
-    return points
+def _positive_integer(value, name):
+    if isinstance(value, bool) or not isinstance(value, (int, np.integer)) or value < 1:
+        raise ValueError(f"{name} must be a positive integer.")
+    return int(value)
 
 
-@dataclass(slots=True)
+def _neighbors(tree, points, count, sigma):
+    distances, indices = tree.query(points, k=count)
+    # cKDTree squeezes the last dimension for one neighbour.
+    distances = distances.reshape(len(points), count)
+    return indices.reshape(len(points), count), np.exp(-np.square(distances) / sigma)
+
+
+@dataclass(frozen=True, slots=True, eq=False)
 class RBFVectorFieldInterpolator:
-    centers: Array2D
-    weights_x: npt.NDArray[np.float64]
-    weights_y: npt.NDArray[np.float64]
-    neighbors: int = 5
-    sigma: float = 1.0
-    _tree: cKDTree = field(init=False, repr=False)
+    """Fitted vector-valued Gaussian basis with a fixed nearest-center stencil.
 
-    def __post_init__(self) -> None:
-        self.centers = _as_points(self.centers, name="centers")
-        self.weights_x = np.asarray(self.weights_x, dtype=float)
-        self.weights_y = np.asarray(self.weights_y, dtype=float)
-        if self.centers.shape[0] != self.weights_x.shape[0] or self.centers.shape[0] != self.weights_y.shape[0]:
-            raise ValueError("weights must match the number of centers.")
-        self._tree = cKDTree(self.centers)
+    fit solves sparse least squares for both components. Evaluation also works
+    outside the sample bounds. Changing the nearest-center set can introduce
+    a jump, and the least-squares fit can have residuals at observation sites.
+    """
 
-    @staticmethod
-    def _basis(points: Array2D, centers: Array2D, sigma: float) -> npt.NDArray[np.float64]:
-        return np.exp(-np.sum((points - centers) ** 2, axis=1) / sigma)
+    _tree: cKDTree
+    _weights: np.ndarray
+    neighbors: int
+    sigma: float
+
+    @property
+    def centers(self) -> np.ndarray:
+        return self._tree.data
+
+    @property
+    def weights_x(self) -> np.ndarray:
+        return self._weights[:, 0]
+
+    @property
+    def weights_y(self) -> np.ndarray:
+        return self._weights[:, 1]
 
     @classmethod
     def fit(
@@ -51,69 +62,89 @@ class RBFVectorFieldInterpolator:
         grid_shape: tuple[int, int] = (10, 10),
         neighbors: int = 5,
         sigma: float = 1.0,
-    ) -> "RBFVectorFieldInterpolator":
-        points = _as_points(sample_points, name="sample_points")
-        vectors = _as_points(sample_vectors, name="sample_vectors")
-        if points.shape[0] != vectors.shape[0]:
-            raise ValueError("sample_points and sample_vectors must have the same length.")
+    ) -> RBFVectorFieldInterpolator:
+        """Fit exp(-distance**2 / sigma) bases on a (ny, nx) lattice of centers.
 
-        if domain is None:
-            x_bounds = (float(points[:, 0].min()), float(points[:, 0].max()))
-            y_bounds = (float(points[:, 1].min()), float(points[:, 1].max()))
-        else:
-            x_bounds, y_bounds = domain
-
-        center_x, center_y = np.meshgrid(
-            np.linspace(x_bounds[0], x_bounds[1], grid_shape[0]),
-            np.linspace(y_bounds[0], y_bounds[1], grid_shape[1]),
+        domain contains ((xmin, xmax), (ymin, ymax)) in physical coordinates.
+        By default the lattice spans the observations. A zero-span coordinate
+        yields a single row or column of centers.
+        """
+        points = _xy_points(sample_points)
+        vectors = _xy_points(sample_vectors)
+        if points.ndim != 2 or not len(points) or points.shape != vectors.shape:
+            raise ValueError("Provide nonempty sample_points and sample_vectors of shape (n, 2).")
+        sigma = _real_scalar(sigma, "sigma")
+        if not np.isfinite(sigma) or sigma <= 0:
+            raise ValueError("sigma must be positive and finite.")
+        if len(grid_shape) != 2:
+            raise ValueError("grid_shape must contain (ny, nx).")
+        ny, nx = (_positive_integer(n, "grid_shape entries") for n in grid_shape)
+        count = _positive_integer(neighbors, "neighbors")
+        bounds = (
+            np.column_stack((points.min(axis=0), points.max(axis=0)))
+            if domain is None
+            else _real_array(domain, "domain")
         )
-        centers = np.column_stack((center_x.ravel(), center_y.ravel()))
+        if (
+            bounds.shape != (2, 2)
+            or not np.all(np.isfinite(bounds))
+            or np.any(bounds[:, 0] > bounds[:, 1])
+        ):
+            raise ValueError("domain must contain finite ordered x and y bounds.")
+        axes = []
+        for (lower, upper), size in zip(bounds, (nx, ny)):
+            if size == 1 or lower == upper:
+                axes.append(np.array([0.5 * lower + 0.5 * upper]))
+            else:
+                axes.append(np.linspace(lower, upper, size))
+        cx, cy = np.meshgrid(*axes)
+        centers = np.column_stack((cx.ravel(), cy.ravel()))
+        centers.setflags(write=False)
         tree = cKDTree(centers)
+        count = min(count, tree.n)
+        indices, basis = _neighbors(tree, points, count, sigma)
+        indptr = np.arange(0, (len(points) + 1) * count, count)
+        design = csr_matrix((basis.ravel(), indices.ravel(), indptr), shape=(len(points), tree.n))
+        weights = np.column_stack([lsqr(design, component)[0] for component in vectors.T])
+        weights.setflags(write=False)
+        return cls(tree, weights, count, sigma)
 
-        neighbor_count = min(neighbors, len(centers))
-        rows: list[int] = []
-        cols: list[int] = []
-        data: list[float] = []
+    def _evaluate_block(self, points: np.ndarray) -> np.ndarray:
+        indices, basis = _neighbors(self._tree, points, self.neighbors, self.sigma)
+        return np.einsum("ij,ijk->ik", basis, self._weights[indices])
 
-        for row_index, point in enumerate(points):
-            _, center_indices = tree.query(point, k=neighbor_count)
-            center_indices = np.atleast_1d(center_indices)
-            basis_values = cls._basis(np.repeat(point[None, :], len(center_indices), axis=0), centers[center_indices], sigma)
-            rows.extend([row_index] * len(center_indices))
-            cols.extend(center_indices.tolist())
-            data.extend(basis_values.tolist())
+    @property
+    def _batch_size(self) -> int:
+        # Limit temporary distance, weight, and index arrays for large queries.
+        return max(1, 262_144 // self.neighbors)
 
-        design = csc_matrix((data, (rows, cols)), shape=(len(points), len(centers)))
-        weights_x = lsqr(design, vectors[:, 0])[0]
-        weights_y = lsqr(design, vectors[:, 1])[0]
-        return cls(centers, weights_x, weights_y, neighbors=neighbor_count, sigma=sigma)
+    def evaluate(self, points: npt.ArrayLike) -> np.ndarray:
+        """Evaluate at physical coordinates of shape (..., 2), preserving shape."""
+        points = _xy_points(points)
+        flat = points.reshape(-1, 2)
+        result = np.empty_like(flat)
+        for start in range(0, len(flat), self._batch_size):
+            batch = slice(start, start + self._batch_size)
+            result[batch] = self._evaluate_block(flat[batch])
+        return result.reshape(points.shape)
 
-    def evaluate(self, points: npt.ArrayLike) -> Array2D:
-        query_points = _as_points(points, name="points")
-        _, center_indices = self._tree.query(query_points, k=self.neighbors)
-        center_indices = np.asarray(center_indices)
-        if center_indices.ndim == 1:
-            center_indices = center_indices[:, None]
-
-        vectors = np.zeros((len(query_points), 2), dtype=float)
-        for row_index, point in enumerate(query_points):
-            indices = np.atleast_1d(center_indices[row_index])
-            basis_values = self._basis(
-                np.repeat(point[None, :], len(indices), axis=0),
-                self.centers[indices],
-                self.sigma,
-            )
-            vectors[row_index, 0] = np.sum(self.weights_x[indices] * basis_values)
-            vectors[row_index, 1] = np.sum(self.weights_y[indices] * basis_values)
-        return vectors
+    def sample_grid(self, grid: Grid2D) -> VectorField2D:
+        """Evaluate on a target grid using bounded batches of physical points."""
+        ny, nx = grid.shape
+        result = np.empty((nx * ny, 2))
+        for start in range(0, len(result), self._batch_size):
+            stop = min(start + self._batch_size, len(result))
+            j, i = np.divmod(np.arange(start, stop), nx)
+            points = np.column_stack((grid.x[i], grid.y[j]))
+            result[start:stop] = self._evaluate_block(points)
+        return VectorField2D.from_array(result.reshape(ny, nx, 2), grid=grid)
 
     def evaluate_grid(self, x_grid: npt.ArrayLike, y_grid: npt.ArrayLike) -> VectorField2D:
-        grid_x = np.asarray(x_grid, dtype=float)
-        grid_y = np.asarray(y_grid, dtype=float)
-        if grid_x.shape != grid_y.shape:
-            raise ValueError("x_grid and y_grid must have the same shape.")
-        vectors = self.evaluate(np.column_stack((grid_x.ravel(), grid_y.ravel())))
-        return VectorField2D(
-            vectors[:, 0].reshape(grid_x.shape),
-            vectors[:, 1].reshape(grid_x.shape),
-        )
+        """Sample on 1D x and y axes or two matching rectilinear xy meshgrids."""
+        xx = _real_array(x_grid, "x_grid")
+        yy = _real_array(y_grid, "y_grid")
+        if xx.ndim == yy.ndim == 2 and xx.shape == yy.shape and xx.size:
+            if not np.all(xx == xx[0, :]) or not np.all(yy == yy[:, :1]):
+                raise ValueError("Coordinate meshgrids must be rectilinear in xy indexing.")
+            xx, yy = xx[0, :], yy[:, 0]
+        return self.sample_grid(Grid2D(xx, yy))

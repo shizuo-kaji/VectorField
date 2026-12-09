@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Callable, Sequence
 
 import cv2
 import numpy as np
@@ -84,7 +84,7 @@ class HamiltonianNeuralNetwork(nn.Module):
         layers.append(output_layer)
 
         self.network = nn.Sequential(*layers)
-        self.register_buffer("symplectic_matrix", torch.tensor([[0.0, 1.0], [-1.0, 0.0]], dtype=torch.float32))
+        self.register_buffer("symplectic_matrix", torch.tensor([[0.0, -1.0], [1.0, 0.0]], dtype=torch.float32))
         self.register_buffer(
             "grid_x",
             self._as_optional_grid_tensor(grid_x),

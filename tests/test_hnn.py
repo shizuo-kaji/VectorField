@@ -3,7 +3,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from vectorfield.hnn import HNN, HamiltonianNeuralNetwork, fit_HNN, fit_hamiltonian_network
+from vectorfield.hnn import HNN, HamiltonianNeuralNetwork, fit_hamiltonian_network, fit_HNN
 
 
 def test_hnn_uses_tanh_and_supports_grid_helpers() -> None:
@@ -59,3 +59,10 @@ def test_fit_hnn_alias_returns_model() -> None:
     model = fit_HNN(points, vectors, epochs=1, verbose=False, hidden_dims=(4,))
 
     assert isinstance(model, HamiltonianNeuralNetwork)
+
+
+def test_neural_vector_field_uses_canonical_hamilton_equations() -> None:
+    model = HamiltonianNeuralNetwork(hidden_dims=())
+    with torch.no_grad():
+        model.network[0].weight.copy_(torch.tensor([[3.0, 7.0]]))
+    assert torch.allclose(model.vfield(torch.zeros(2, 2)), torch.tensor([[7.0, -3.0]] * 2))
