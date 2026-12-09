@@ -4,7 +4,17 @@
 
 ## Compare a known flow over time
 
-The example uses the Hamiltonian `H = a (x⁴/4 − x³/3 − x² + y²/2)`. For positive `a`, the level `H = a` is a regular boundary enclosing both wells. Its interior contains two centers and one saddle. The velocity convention is `(H_y, −H_x)`. At each frame, the horizontal velocity at the grid point `(0, 1)` gives the coefficient `a`. The analytic formula supplies the heights directly, without numerical integration on the grid.
+Consider the Hamiltonian
+
+```math
+H_a(x,y) = a \left( \frac{x^4}{4} - \frac{x^3}{3} - x^2 + \frac{y^2}{2} \right).
+```
+
+For positive $`a`$, the level $`H_a=a`$ is a regular boundary enclosing both wells. Its interior contains two centers and one saddle. With the velocity convention $`(u,v)=(\partial_y H_a,-\partial_x H_a)`$, the horizontal velocity at $`(0,1)`$ gives the coefficient $`a`$. The analytic formula supplies the heights at each observation.
+
+![Two orbit trees on the same energy scale. Doubling the coefficient doubles the well depths and boundary height. The observation sequence has two PCOT states, one COT state, and a gap at time 2.](pcot-series.png)
+
+Read the trees from either center up to the common saddle. Both trees have the same branch connections and orientation. Doubling $`a`$ changes the boundary height from 1 to 2 and the shallow well's depth from $`5/12`$ to $`5/6`$. In the timeline, numbers are state IDs within each row. Crosses mark the zero field, where a Morse disk cannot be extracted. [Reproduce the figure](../examples/generate_pcot_series_figure.py)
 
 ```python
 from fractions import Fraction as F
@@ -40,7 +50,7 @@ assert [branch.persistence for branch in reduced.removed] == [F(5, 12)]
 assert not simplify_disk(frames[-1].value, F(1, 2)).removed
 ```
 
-The first run spans the observed interval `[0, 0.5]` and contains two samples. The failed observation at time 2 separates the runs, so the summary counts no transition across that gap. At time 3, both the boundary height and the critical values have doubled. The complete boundary-cut word stays the same, but the PCOT state changes.
+The first run spans the observed interval `[0, 0.5]` and contains two samples. The failed observation at time 2 separates the runs, so the summary counts no transition across that gap. The simplification threshold of one half removes the shallow branch at time 0 and retains it at time 3.
 
 ## Frames and summaries
 
@@ -68,6 +78,6 @@ The input is a complete `a0` root or a signed B subtree. By default, spell out e
 
 ## Simplify branches by energy
 
-`simplify_disk(tree, max_persistence)` applies the sublevel $H_0$ elder rule when every branch ascends toward the physical boundary. When branches descend toward the boundary, it applies the same rule to `−H`. It removes each finite branch whose difference between birth and merge heights is at most the threshold, following the branch to its attachment. Each surviving finite branch attaches to a longer branch. Together the survivors form a subtree that preserves the boundary, the essential branch, and the original heights. Supply the threshold as an `int` or `Fraction` in the same units as the energy.
+`simplify_disk(tree, max_persistence)` applies the sublevel $`H_0`$ elder rule when every branch ascends toward the physical boundary. When branches descend toward the boundary, it applies the same rule to $`-H`$. It removes each finite branch whose difference between birth and merge heights is at most the threshold, following the branch to its attachment. Each surviving finite branch attaches to a longer branch. Together the survivors form a subtree that preserves the boundary, the essential branch, and the original heights. Supply the threshold as an `int` or `Fraction` in the same units as the energy.
 
 `source_vertices` and `source_bands` map IDs in the result to their original IDs. For each removed branch, `removed` records the vertices from the original center through the merge point, together with the branch lifetime. A merge point shared with a retained branch appears in both records. The method requires a merge tree with an unambiguous elder choice. Disks containing both splits and merges and trees with tied center birth heights fall outside its scope. Simplification provides neither a distance error bound for general disks nor a construction of a perturbation of the physical field.

@@ -2,13 +2,13 @@
 
 **VectorField** is a Python package for numerical analysis, visualization, and topological analysis of two-dimensional vector and scalar fields in physical coordinates.
 
-Core functionality depends only on NumPy, SciPy, and Matplotlib (with optional PyTorch/OpenCV support for Hamiltonian neural networks). It brings together practical flow-analysis tools—interpolation, Helmholtz–Hodge decomposition, optimal transport, LIC, and time-series vortex tracking—with topological descriptors of 2D flows, including partially Cyclic Ordered Tree (COT) words, sublevel $H_0$ persistence, and **Measured Persistent COT (MPCOT)**.
+Core functionality depends only on NumPy, SciPy, and Matplotlib (with optional PyTorch/OpenCV support for Hamiltonian neural networks). It brings together practical flow-analysis tools—interpolation, Helmholtz–Hodge decomposition, optimal transport, LIC, and time-series vortex tracking—with topological descriptors of 2D flows, including partially Cyclic Ordered Tree (COT) words, sublevel $`H_0`$ persistence, and **Measured Persistent COT (MPCOT)**.
 
 [Interactive demo](https://shizuo-kaji.github.io/VectorField/) · [Notebooks](notebook/README.md) · [Topology Guide](docs/topology.md) · [Design Notes](docs/design.md)
 
 ![VectorField analyses of synthetic velocity fields, transport, Duffing flow, and a 2D Navier–Stokes vortex merger](docs/overview.png)
 
-*(a) Line integral convolution of a synthetic vortex on a stretched grid. (b) Open-boundary Natural Helmholtz–Hodge decomposition of a synthetic wake with two counter-rotating eddies. (c) Semidiscrete optimal transport Laguerre cells and centroids. (d) Cell-bilinear equilibria, homoclinic separatrices, and planar COT word on a Duffing flow. (e) Measured PCOT Flow-Area Barcode whose ribbon widths reflect area density $d\nu/dh$. (f) Time-series FGW vortex tracking of a 2D Navier–Stokes co-rotating merger on a periodic torus $T^2$ ($\beta_1 = 1$). [Reproduce the figure](examples/generate_overview_figure.py).*
+*(a) Line integral convolution of a synthetic vortex on a stretched grid. (b) Open-boundary Natural Helmholtz–Hodge decomposition of a synthetic wake with two counter-rotating eddies. (c) Semidiscrete optimal transport Laguerre cells and centroids. (d) Cell-bilinear equilibria, homoclinic separatrices, and planar COT word on a Duffing flow. (e) Measured PCOT Flow-Area Barcode whose ribbon widths reflect area density $`d\nu/dh`$. (f) Time-series FGW vortex tracking of a 2D Navier–Stokes co-rotating merger on a periodic torus $`T^2`$ ($`\beta_1 = 1`$). [Reproduce the figure](examples/generate_overview_figure.py).*
 
 ---
 
@@ -63,7 +63,7 @@ flowchart LR
 ## What the Package Provides
 
 ### 1. Grids, I/O, Interpolation, and Visualization
-- **Grids and snapshots** (`Grid2D`, `VectorField2D`, `VectorFieldSeries`): supports uniform and non-uniform rectilinear axes, periodic cylinders or tori ($T^2$), cropped observation windows, and no-flux walls. Bilinear evaluation handles periodic seams automatically.
+- **Grids and snapshots** (`Grid2D`, `VectorField2D`, `VectorFieldSeries`): supports uniform and non-uniform rectilinear axes, periodic cylinders or tori ($`T^2`$), cropped observation windows, and no-flux walls. Bilinear evaluation handles periodic seams automatically.
 - **Differential operators and I/O**: finite-difference `gradient_field`, `hamiltonian_field`, `divergence_curl`, path integration, coordinate CSV (`read_field_csv` / `write_field_csv`), and binary component RAW (`read_raw_components` / `write_raw_components`).
 - **Interpolation and flow visualization**: local sparse Gaussian RBF interpolation (`RBFVectorFieldInterpolator`), streamlines and vector plots, and Line Integral Convolution (`line_integral_convolution`, `plot_lic`).
 
@@ -74,13 +74,13 @@ flowchart LR
 
 ### 3. Flow and Scalar Topology (`VelocityTopology`, `ScalarTopology`, `DiskPCOT`)
 - **Velocity topology**: locates equilibria in each bilinear cell (using rational elimination on candidate cells), traces stable/unstable manifolds forward and backward with explicit termination reasons and periodic winding numbers, and extracts planar **COT words** on admissible disk domains (`VelocityTopology.planar_cot`).
-- **Scalar topology**: computes sublevel $H_0$ persistence, open-interval band connectivity, and finite Reeb posets with an explicit choice of graph adjacency (`axial`, `eight`) or piecewise-linear triangulation (`pl-main`, `pl-anti`).
+- **Scalar topology**: computes sublevel $`H_0`$ persistence, open-interval band connectivity, and finite Reeb posets with an explicit choice of graph adjacency (`axial`, `eight`) or piecewise-linear triangulation (`pl-main`, `pl-anti`).
 - **Orbit trees and series**: `DiskPCOT` and `RibbonOrbitTree` store heights, band connectivity, boundary marks, and orientation for marked interleaving distances (suitable for small trees), PsiClone word conversion, persistence-based branch simplification, and state/transition summaries (`summarize_pcot_series`).
 
 ### 4. Measured Persistent COT (MPCOT)
-- **Area-equipped Reeb graphs**: pushes both height $h$ (stream-function flux $\Delta h$) and physical area measure $\nu = q_*\mu$ onto the Reeb graph $R_f = M/\sim_f$ for both bounded domains and periodic tori ($\beta_1 \ge 1$). In continuous Hamiltonian flows, the density $d\nu/dh = T(h)$ equals the orbital period.
-- **Distances and stability.** Co-Orbit $W_1$ compares band-span distributions. For fields on the same weighted graph with `alpha=0` and no cap, half this distance bounds the exact TLB from below, and the optimal GW distance is at most $\inf_c\|f-g-c\|_\infty$. For a finite measure network, `mpcot_fgw_distance(..., return_bounds=True)` returns the TLB lower bound and the cost of a feasible coupling as an upper bound. Setting `cap_scale` bounds the kernel values. A spike on a critical connection can still change band spans between other points.
-- **Coarsening, tracking, and visualization.** Features include mass-preserving excess-volume coarsening, effective core area $A_{\mathrm{eff}} = V/\Delta h$, frame-to-frame vortex tracking, numerical FGW barycenters, Flow-Area Barcodes, $\Delta h \times A_{\mathrm{eff}}$ diagrams, and 2D Barrier Images. `mpcot_geodesic` interpolates along a coupling for uncapped quadratic FGW. An optimal coupling gives a constant-speed geodesic.
+- **Area-equipped Reeb graphs.** Each level-set component has a height $`h`$. The quotient map $`q`$ sends physical area to the measure $`\nu = q_*\mu`$ on the Reeb graph. The construction supports bounded domains and periodic tori whose Reeb graphs can have cycles. Along a family of regular closed Hamiltonian orbits, the density $`d\nu/dh`$ of unnormalized physical area equals the orbital period.
+- **Distances and stability.** Co-Orbit $`W_1`$ compares the height spans needed to connect pairs of points. For two fields on the same weighted graph with `alpha=0` and no cap, half this distance bounds the exact TLB from below. The optimal structural GW distance is at most $`\inf_c\lVert f-g-c\rVert_\infty`$. For a finite measure network, `mpcot_fgw_distance(..., return_bounds=True)` returns the TLB lower bound and a feasible coupling's cost as an upper bound. A spike on a critical connection can change the spans between other points. [Stability theorem, proof, and worked example](docs/measured-pcot.md)
+- **Coarsening, tracking, and visualization.** Features include mass-preserving excess-volume coarsening, effective core area $`A_{\mathrm{eff}} = V/\Delta h`$, frame-to-frame vortex tracking, numerical FGW barycenters, Flow-Area Barcodes, $`\Delta h \times A_{\mathrm{eff}}`$ diagrams, and 2D Barrier Images. `mpcot_geodesic` interpolates along a coupling for uncapped quadratic FGW. An optimal coupling gives a constant-speed geodesic.
 
 ---
 
@@ -96,7 +96,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 Open [the local demo](http://127.0.0.1:8000/).
 
-The five labs cover an editable flow linked to its Flow-Area Barcode, a five-well example with identical $H_0$ persistence and boundary-cut COT word, stability under perturbations, a 2D Navier–Stokes vortex merger on $T^2$, and HHD on synthetic fields alongside FGW interpolation and barycenter denoising.
+The five labs cover an editable flow linked to its Flow-Area Barcode, a five-well example with identical $`H_0`$ persistence and boundary-cut COT word, stability under perturbations, a 2D Navier–Stokes vortex merger on $`T^2`$, and HHD on synthetic fields alongside FGW interpolation and barycenter denoising.
 
 ---
 
@@ -120,7 +120,7 @@ python -m pip install -e ".[dev]"           # pytest and ruff
 
 ## Quick Start
 
-### Equilibria, Separatrices, Planar COT, and $H_0$ Persistence
+### Equilibria, Separatrices, Planar COT, and $`H_0`$ Persistence
 
 ```python
 import numpy as np
@@ -193,7 +193,7 @@ python examples/plot_field_file.py examples/data/synthetic_vortex.csv --output v
 | Open-window HHD | `natural_helmholtz_hodge_decomposition(field)` | Free-space Green's function decomposition on cropped uniform rectangles |
 | Point or density transport | `optimal_assignment_transport`, `semidiscrete_transport` | Discrete 1-to-1 matching or Laguerre cells, centroids, and displacements |
 | Directed neighbor flow graph | `projected_flow_graph(field)` | Sparse directed neighbor rates, strongly connected components, cyclic mask |
-| Scalar grid topology | `ScalarTopology(grid, adjacency=...)` | $H_0$ persistence, open-interval band connectivity, finite Reeb posets |
+| Scalar grid topology | `ScalarTopology(grid, adjacency=...)` | $`H_0`$ persistence, open-interval band connectivity, finite Reeb posets |
 | Velocity equilibria & COT | `VelocityTopology(field)` | Cell-bilinear equilibria, reciprocal separatrices, winding numbers, planar COT |
 | Known orbit trees & series | `DiskPCOT`, `RibbonOrbitTree`, `summarize_pcot_series` | Marked distance, PsiClone conversion, branch simplification, state runs |
 | Area-equipped topology (MPCOT) | `ScalarTopology.measured_pcot`, `VelocityTopology.measured_pcot` | `MeasuredReebGraph`, coarsening, `coorbit_w1` / `tlb` / `fgw`, Flow-Area Barcode |
@@ -205,7 +205,7 @@ python examples/plot_field_file.py examples/data/synthetic_vortex.csv --output v
 ## Conventions & Scope
 
 - **Coordinates and array layout**: physical points are `(x, y)`, velocity components are `(u, v)`, and arrays have shape `(ny, nx, 2)` indexed as `values[j, i, :]` at `(grid.x[i], grid.y[j])`.
-- **Hamiltonian sign convention**: $(u, v) = (\partial H/\partial y,\; -\partial H/\partial x)$ throughout the library.
+- **Hamiltonian sign convention**: $`(u, v) = (\partial H/\partial y,\; -\partial H/\partial x)`$ throughout the library.
 - **Explicit discrete assumptions**: graph adjacency (`axial`, `eight`) is kept separate from PL triangulations (`pl-main`, `pl-anti`); `natural_helmholtz_hodge_decomposition` requires uniform cropped rectangles; `DiskPCOT` targets single-saddle Morse disks; separatrix tracing records unresolved branch stop reasons rather than silently discarding them.
 
 ---
@@ -219,14 +219,15 @@ python examples/plot_field_file.py examples/data/synthetic_vortex.csv --output v
 | [`01_basics_io_and_visualization.ipynb`](notebook/01_basics_io_and_visualization.ipynb) | `Grid2D`, `VectorField2D`, gradient/Hamiltonian fields, Duffing flow, synthetic velocity CSV I/O, LIC, RBF interpolation |
 | [`02_hhd_transport_and_flow_graphs.ipynb`](notebook/02_hhd_transport_and_flow_graphs.ipynb) | Periodic FFT HHD, open-boundary Natural HHD, point-cloud & semidiscrete OT, directed flow graphs |
 | [`03_topology_and_cot.ipynb`](notebook/03_topology_and_cot.ipynb) | Equilibria, separatrices, planar COT, `ScalarTopology` adjacencies, `DiskPCOT`, PsiClone interchange, PCOT series |
-| [`04_measured_pcot.ipynb`](notebook/04_measured_pcot.ipynb) | Flow-Area Barcode, $\Delta h \times A_{\mathrm{eff}}$ diagram, 5-well counterexample, MPCOT on a synthetic wake, 2D NS torus tracking, FGW interpolation |
+| [`04_measured_pcot.ipynb`](notebook/04_measured_pcot.ipynb) | Flow-Area Barcode, $`\Delta h \times A_{\mathrm{eff}}`$ diagram, 5-well counterexample, MPCOT on a synthetic wake, 2D NS torus tracking, FGW interpolation |
 | [`05_koopman_and_hnn.ipynb`](notebook/05_koopman_and_hnn.ipynb) | Sparse Scharr Koopman eigenfunctions (Van der Pol) and optional PyTorch HNN reconstruction |
 
 ### CLI & Detailed Guides
 
 - **CLI tools**: `vectorfield-planar` (JSON velocity/planar COT commands) and `vectorfield-disk` (disk COT words, sections, distances, and SVG bars).
-- **Guides** *(in Japanese, with Python code examples)*:
+- **Guides with Python examples**
   - [`docs/topology.md`](docs/topology.md) — Velocity/scalar topology, `DiskPCOT`, and Measured PCOT
+  - [`docs/measured-pcot.md`](docs/measured-pcot.md) — Pushforward area, stability bounds, and the effect of spikes and pruning
   - [`docs/design.md`](docs/design.md) — Data model, numerical discretization, and benchmarks
   - [`docs/open-hhd.md`](docs/open-hhd.md) — Open-boundary Natural Helmholtz–Hodge decomposition
   - [`docs/field-files.md`](docs/field-files.md) — External CSV/RAW I/O and LIC
@@ -242,7 +243,7 @@ python -m pytest -q
 python benchmarks/benchmark_analysis.py --repeats 7
 ```
 
-[`benchmarks/benchmark_analysis.py`](benchmarks/benchmark_analysis.py) checks outputs and measures timings for RBF interpolation, FFT HHD, Koopman assembly, equilibrium search, LIC, and $H_0$ persistence.
+[`benchmarks/benchmark_analysis.py`](benchmarks/benchmark_analysis.py) checks outputs and measures timings for RBF interpolation, FFT HHD, Koopman assembly, equilibrium search, LIC, and $`H_0`$ persistence.
 
 ---
 

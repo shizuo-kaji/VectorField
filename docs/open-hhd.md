@@ -2,6 +2,10 @@
 
 Use `natural_helmholtz_hodge_decomposition(field)` for velocities sampled on a uniform grid whose four sides bound an observation window. It returns a gradient component (`gradient`), a Hamiltonian component (`hamiltonian`), a harmonic residual (`harmonic`), and scalar potentials for the first two components, all on the input grid. For example, a uniform current passing through the rectangle lies entirely in the harmonic residual.
 
+![The input synthetic wake compared with its Hamiltonian vortex pair, weak gradient component, and nearly uniform harmonic residual. All four panels use the same velocity scale.](synthetic-wake-hhd.png)
+
+The synthetic wake combines a current with two counter-rotating vortices. Follow the arrows across the input window, then compare the circulating Hamiltonian component with the rightward harmonic residual. Color gives speed and arrows show velocity on identical scales. The gradient component has an RMS speed of 0.004 in the sampled field, compared with 0.839 for the input. RMS here is the square root of the mean squared speed over the grid points. [Reproduce the figure](../examples/generate_flow_guide_figures.py)
+
 ```python
 import numpy as np
 from vectorfield import Grid2D, VectorField2D, natural_helmholtz_hodge_decomposition
@@ -18,11 +22,19 @@ np.testing.assert_allclose(reconstructed, field.values, atol=1e-14)
 
 Inside the rectangle $D$, compute the divergence $d=\partial_x u+\partial_y v$ and vorticity $c=\partial_x v-\partial_y u$ of the velocity $(u,v)$. Extend these two **sources** by zero outside the rectangle. The model permits flow through the sides of the observation window as well as circulation. In the continuous model, velocity induced inside the window by exterior sources belongs to the harmonic component. [Bhatia, Pascucci and Bremer, *The Natural Helmholtz-Hodge Decomposition for Open-Boundary Flow Analysis*](https://bhatiaharsh.github.io/docs/pubs/2014_TVCG_nHHD.pdf)
 
-Convolution with the free-space Green's function $G(r)=\log(|r|/\ell)/(2\pi)$ gives $\phi=G*d$ and $H=-G*c$. These satisfy $\Delta\phi=d$ and $\Delta H=-c$. With the package's sign convention, the velocity is
+For a displacement vector $r$, the free-space Green's function is $`G(r)=\log(\lVert r\rVert/\ell)/(2\pi)`$. Convolving it with the two sources gives the scalar potentials. With the package's sign convention, the potentials and velocity obey
 
-$$
-(u,v)=\nabla\phi + (H_y,-H_x) + h.
-$$
+```math
+\phi = G \ast d, \qquad \Delta\phi = d .
+```
+
+```math
+H = -G \ast c, \qquad \Delta H = -c .
+```
+
+```math
+(u,v) = \nabla\phi + (\partial_y H,-\partial_x H) + h .
+```
 
 The reference length $\ell$ is the length of the rectangle's longer side. The additive constant in each potential is chosen to give it zero mean over the grid points. This preserves the velocity response to total divergence and total circulation. Components restricted to the rectangle need not be mutually orthogonal, so their energies can sum to a value different from the energy of the input.
 

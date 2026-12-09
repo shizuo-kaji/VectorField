@@ -6,6 +6,10 @@
 
 `VectorField2D` represents a stationary field on a fixed grid. Its read-only array `values[j, i, :]` holds the velocity. Access the physical coordinates through `field.grid.x` and `field.grid.y` and the velocity components through `field.u` and `field.v`. `ScalarTopology` accepts arrays of scalar observations directly, including integers and rational numbers. Individual algorithms determine the precision they use.
 
+![Two rows of three physical samples with flat indices 0–2 and 3–5. The hollow point at x = 5 in each row repeats its first sample across the periodic seam.](periodic-grid.png)
+
+Here `x = [0, 1, 3]` and the x period is 5. Vertex 4 is row 1, column 1, at the physical point (1, 2). Interpolation at (4, 2) uses vertices 5 and 3 across the seam. The arrows show the neighbor rates for a unit rightward flow. [How the edge rates are computed](transport-and-flow-graphs.md#building-a-directed-neighbor-graph-from-velocity)
+
 ## Interpolation and numerical analysis
 
 - For a gridded field, `evaluate(points)` accepts coordinates of shape `(..., 2)` with any number of leading dimensions. It locates the interval on each axis and combines the four corner values by bilinear interpolation. On a periodic axis, the last sample and the first sample of the next period bound a cell. Queries outside a cropped window raise an exception.

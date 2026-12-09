@@ -1,10 +1,21 @@
 # Field topology
 
-Start with `VelocityTopology` for velocity observations or `ScalarTopology` for scalar observations such as a stream function. If you already know the saddle connections and boundary, you can construct an orbit tree or ribbon graph directly with `vectorfield.topology`.
+The observation determines which topological question you can answer.
+
+| Question | Input | Analysis |
+| --- | --- | --- |
+| Which vortices does a separatrix enclose? | Sampled velocity components and physical grid coordinates | Trace the stable and unstable branches with [velocity topology](#find-saddles-and-separatrices-from-velocity-samples). For an admissible disk, read the ordinary COT word. |
+| At what height do two low regions meet? | Scalar values and a specified adjacency or triangulation | Compute [sublevel persistence and band connectivity](#examine-connectivity-in-scalar-observations). |
+| How do the energies on a known orbit tree change over time? | Oriented disk tree with exact critical heights and a marked boundary | Compare [Disk PCOT time series](pcot-series.md). |
+| How much of the domain belongs to each orbit band? | Scalar values, a domain model, and area or vertex weights | Push the weights onto the Reeb graph and compare [Measured PCOTs](measured-pcot.md). |
 
 ## Find saddles and separatrices from velocity samples
 
 This Duffing example uses only the velocity components to trace two homoclinic orbits, each enclosing a vortex.
+
+![Duffing double well, two saddle loops around its centers, and a persistence diagram with one finite point at birth 0 and death 0.25.](duffing.png)
+
+Both wells appear at energy 0. At energy 0.25 their sublevel regions meet at the saddle, producing the blue point in the persistence diagram. The two black loops in the middle panel come from tracing the sampled velocities. The scalar field and its persistence diagram are computed separately from the known Hamiltonian. [Reproduce the figure](../examples/duffing.py)
 
 ```python
 from vectorfield import Grid2D, VectorField2D, VelocityTopology
@@ -44,7 +55,7 @@ With four-neighbor adjacency, the two low vertices in this grid first become con
 
 | Method | Output and computational cost |
 | --- | --- |
-| `persistence` | Computes ordinary sublevel $H_0$ persistence, processing vertices at each height together. Returns finite bars, birth heights of infinite bars, and merge events. Heights use binary64. |
+| `persistence` | Computes ordinary sublevel $`H_0`$ persistence, processing vertices at each height together. Returns finite bars, birth heights of infinite bars, and merge events. Heights use binary64. |
 | `bands` | Returns the components in an open interval and the inclusion maps induced by expanding it. Each query takes time linear in the number of vertices plus edges. Height comparisons use rational arithmetic. |
 | `reeb_order` | Computes the Reeb partial order on a finite connected graph and preserves integer and rational heights. The reference algorithm takes cubic time in the worst case. The default limit is 128 vertices. |
 
@@ -74,18 +85,11 @@ assert vectorizer.transform([record], "attachment_pi").shape == (1, 64)
 
 ## Measured PCOT (MPCOT)
 
-`MeasuredReebGraph` and `MeasureNetwork` retain the **pushforward area measure** alongside heights and connectivity. A region of the Reeb graph receives the area of its preimage, or its vertex count under uniform weighting. Supported domains include simply connected rectangles and disks, nonuniform grids, and periodic tori whose Reeb graphs can contain cycles ($\beta_1 \ge 1$). The numerical routines use NumPy and SciPy for optimal transport distances, vortex tracking over time, barycenters, and geodesic interpolation. The package also includes plotting functions.
+`MeasuredReebGraph` retains the **pushforward area measure** alongside heights and connectivity. A band receives the weight of the original locations that map into it. With uniform vertex weights, this is the fraction of sampled vertices that map into the band. With area weights, a coarse cell can contribute more mass than a fine cell. `to_measure_network` produces the finite weighted representation used for distance calculations. Supported domains include nonuniform grids and periodic tori whose Reeb graphs can contain cycles. [Mathematical definitions, stability bounds, and worked example](measured-pcot.md)
 
 ```python
 import numpy as np
 from vectorfield import Grid2D, ScalarTopology, VelocityTopology, read_field_csv
-from vectorfield.topology import (
-    coorbit_w1_distance,
-    mpcot_barycenter,
-    mpcot_fgw_distance,
-    mpcot_geodesic,
-    mpcot_tlb_distance,
-)
 
 grid = Grid2D(np.linspace(-2, 2, 25), np.linspace(-2, 2, 25))
 X, Y = np.meshgrid(grid.x, grid.y)
@@ -93,16 +97,27 @@ topo = ScalarTopology(grid, adjacency="pl-main")
 rg = topo.measured_pcot((X**2 - 1.0) ** 2 + Y**2)
 rg_clean, features = rg.coarsen(min_excess_volume=0.01, cap_scale=2.0)
 mn = rg_clean.to_measure_network(arc_bins=4)
+assert np.isclose(mn.masses.sum(), 1)
 
 # For velocity data, use fft_hhd, natural_hhd, or least_squares (supports nonuniform grids).
 wake = VelocityTopology(read_field_csv("examples/data/synthetic_wake.csv")).measured_pcot()
 assert abs(wake.reeb.total_mass() - 1.0) < 1e-12
 ```
 
-- **Distances and numerical bounds.** When comparing heights on the same weighted graph without interpolation, use `alpha=0` and `cap_scale=None` for the following bounds. Half the Co-Orbit $W_1$ distance is a lower bound on $\mathrm{TLB}_1$. For $p=1,2$, $\mathrm{TLB}_p \le d_{\mathrm{GW},p} \le \inf_c\|f-g-c\|_\infty$. By default, `mpcot_tlb_distance` integrates the weighted quantile functions between successive jumps and solves a linear optimal transport problem. Setting `n_quantiles` to a positive integer selects midpoint quadrature, which can either underestimate or overestimate the integral. `mpcot_fgw_distance(..., return_bounds=True)` returns the TLB for the chosen settings and an upper bound on FGW from the coupling found by the solver. Numerical results are subject to floating-point and solver tolerances.
-- **Effect of spikes.** Take `alpha=0, p=1, cap_scale=τ`. If every pair whose band span changes has at least one endpoint in a set of mass $\eta$, the distortion of the identity coupling gives a distance upper bound of $\eta\tau$. The bound can fail if a spike changes paths between other points or if mean-centered heights contribute to the distance, as they do at the default `alpha=0.25`.
+For scalar fields $`f`$ and $`g`$ on the same weighted graph, compare the band spans on the original vertices with `alpha=0` and `cap_scale=None`. The optimal structural distances satisfy
+
+```math
+\mathrm{TLB}_p \;\le\; d_{\mathrm{GW},p}
+\;\le\; \inf_{c\in\mathbb{R}} \lVert f-g-c\rVert_{\infty},
+\qquad p\in\{1,2\}.
+```
+
+Half the Co-Orbit Wasserstein-1 distance is a lower bound on $`\mathrm{TLB}_1`$. The input bound above applies to the optimal distance on the stated graph model. Arc discretization and coarsening change the network supplied to the numerical routines.
+
+- **Distances and numerical bounds.** By default, `mpcot_tlb_distance` integrates the weighted quantile functions between successive jumps and solves a linear optimal transport problem. Setting `n_quantiles` to a positive integer selects midpoint quadrature, which can either underestimate or overestimate the integral. `mpcot_fgw_distance(..., return_bounds=True)` returns the TLB for the chosen settings and the cost of a feasible coupling as an upper bound on FGW. A solver can find a suboptimal coupling whose cost exceeds the input bound above. Numerical results are subject to floating-point and solver tolerances.
+- **Effect of spikes.** Take `alpha=0`, `p=1` and a positive cap scale $`\tau`$. If every pair whose band span changes has at least one endpoint in a set of mass $`\eta`$, the distortion of the identity coupling gives a distance upper bound of $`\eta\tau`$. The bound can fail if a spike changes paths between other points or if mean-centered heights contribute to the distance, as they do at the default `alpha=0.25`.
 - **Time series and interpolation.** `track_measured_series` uses numerical FGW couplings to track vortex continuations, merges, splits, births, and deaths. `mpcot_barycenter` approximates a Fréchet mean on finite support. `mpcot_geodesic` supports the uncapped distance (`cap_scale=None`). A globally optimal coupling with all its positive mass retained gives a constant-speed geodesic. The automatic solver may return a local optimum. For trees that satisfy the disk assumptions, `disk_pcot_to_measured_reeb` and `measured_reeb_to_disk_pcot` convert between a measured Reeb graph and `DiskPCOT`.
-- **Visualization.** In `vectorfield.topology.views.measured`, `draw_flow_area_barcode` draws a ribbon for each orbit band. Its width reflects the local area density (the orbital period for a regular closed streamline), and the area labels give the mass carried by the band. `draw_height_area_diagram` plots $\Delta h$ against $A_{\mathrm{eff}}$, `draw_barrier_image` plots the two-dimensional excess-barrier distribution, and `draw_tracking_diagram` plots vortex tracks over time.
+- **Visualization.** In `vectorfield.topology.views.measured`, `draw_flow_area_barcode` draws a ribbon for each orbit band. Its width reflects the local area density, and the area labels give the mass carried by the band. For a regular closed Hamiltonian streamline, the density of physical area per unit height gives its period. `draw_height_area_diagram` plots $`\Delta h`$ against $`A_{\mathrm{eff}}`$, `draw_barrier_image` plots the two-dimensional excess-barrier distribution, and `draw_tracking_diagram` plots vortex tracks over time.
 
 ## Command-line tools and figures
 

@@ -11,7 +11,7 @@ The script also accepts CSV files outside the working directory. With no file ar
 
 ![Streamlines and line integral convolution of a synthetic vortex in a uniform current](synthetic-vortex-lic.png)
 
-On the left, color indicates speed and arrows show flow direction. The line integral convolution (LIC) image on the right uses the same coordinates. Its streaks trace the flow around the vortex center and the current passing downstream on either side.
+On the left, color indicates speed and arrows show flow direction. Find the closed streamlines around the vortex near the center. At the same location in the LIC image on the right, the texture curls into a loop. Farther away the streaks follow the through-flow. Reversing all velocities would reverse the arrows while preserving the LIC texture.
 
 ## Coordinate CSV files
 
@@ -48,13 +48,13 @@ write_raw_components("export-u.raw", "export-v.raw", field, dtype=">f4")
 
 The two CSV files are generated from dimensionless stream functions defined for this project. They share the package's license. Both use the observation window `[0, 8] × [-2, 2]`. The velocity components are analytic derivatives of the stream function below. [MIT License](../LICENSE)
 
-$$
-\psi(x,y)=U y+\sum_k A_k\exp\!\left[-\tfrac12\left(
+```math
+\psi(x,y)=U y+\sum_k A_k\exp\!\left[-\tfrac{1}{2}\left(
 \frac{(x-x_k)^2}{s_{x,k}^2}+\frac{(y-y_k)^2}{s_{y,k}^2}
 \right)\right],\qquad (u,v)=(\partial_y\psi,-\partial_x\psi).
-$$
+```
 
-| File | Grid (rows × columns) | Uniform current $U$ | Vortex parameters $(A,x_k,y_k,s_x,s_y)$ |
+| File | Grid (rows × columns) | Uniform current $U$ | Vortex parameters $`(A_k,x_k,y_k,s_{x,k},s_{y,k})`$ |
 | --- | --- | --- | --- |
 | [Single vortex](../examples/data/synthetic_vortex.csv) | Nonuniform, 33 × 65 | 0.8 | $(2.2,3.6,0.1,1.0,0.67)$ |
 | [Wake vortex pair](../examples/data/synthetic_wake.csv) | Uniform, 17 × 33 | 0.55 | $(1.15,3.75,-0.68,1.1,0.52)$ and $(-1.15,3.75,0.68,1.1,0.52)$ |

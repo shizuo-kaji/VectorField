@@ -148,6 +148,7 @@ export const I18N = {
     geoDistTitle: "各端点への FGW₂ 距離の推定値",
     barySectionTitle: "雑音を加えた双極子の FGW バリセンター",
     baryCdfTitle: "10個の標本と推定平均の Co-Orbit CDF",
+    mathGuide: "Measured PCOT の数学ガイドと安定性の証明",
     footerNote: "格子の位相と TLB はブラウザで数値計算します。時系列追跡・合成速度場の分解・FGW 補間は VectorField で計算したデータを表示します。",
   },
 
@@ -296,6 +297,7 @@ export const I18N = {
     geoDistTitle: "Estimated FGW₂ distances to each endpoint",
     barySectionTitle: "FGW barycenter of noisy dipoles",
     baryCdfTitle: "Co-orbit CDFs of ten samples and their estimated mean",
+    mathGuide: "Measured PCOT guide and stability proof",
     footerNote: "Grid topology and TLB are computed numerically in the browser. Tracking, synthetic field decomposition, and FGW interpolation use data generated with VectorField.",
   },
 };
